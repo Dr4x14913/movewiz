@@ -1,9 +1,9 @@
 # Secrets / environment
 stack.env
+.env
 
 # OS / editor
 .DS_Store
 .idea
-
 TODO.md
 TOFIX.md
