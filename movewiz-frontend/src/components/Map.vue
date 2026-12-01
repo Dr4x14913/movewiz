@@ -88,7 +88,8 @@ function getIcon(m: AdditionalMarker) {
     html: `
       <div class="map-participant-marker">
         <div class="map-participant-marker__name">${escapeHtml(m.tooltip)}</div>
-        <div class="map-participant-marker__dot" style="background-color:var(${m.color})"></div>
+        <!-- background (not background-color): m.color may hold a gradient ("both" mode) -->
+        <div class="map-participant-marker__dot" style="background:var(${m.color})"></div>
       </div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
@@ -124,8 +125,14 @@ function buildMainMarkerPopupHtml(): string {
 function buildMarkerHtml(m: AdditionalMarker): string {
   const rows = [`<div class="map-marker-popup__name">${escapeHtml(m.tooltip)}</div>`]
   if (m.mode) {
-    const modeLabel = m.mode === 'driver' ? t('eventPage.participants.driver') : t('eventPage.participants.passenger')
-    const modeClass = m.mode === 'driver' ? 'map-marker-popup__mode--driver' : 'map-marker-popup__mode--passenger'
+    // Same convention as the legend: driver = secondary-green,
+    // passenger = primary-green, both = the two greens split in half.
+    const modeLabel = m.mode === 'driver' ? t('eventPage.participants.driver')
+      : m.mode === 'both' ? t('eventPage.participants.both')
+      : t('eventPage.participants.passenger')
+    const modeClass = m.mode === 'driver' ? 'map-marker-popup__mode--driver'
+      : m.mode === 'both' ? 'map-marker-popup__mode--both'
+      : 'map-marker-popup__mode--passenger'
     rows.push(`<div class="map-marker-popup__mode-row"><span class="map-marker-popup__mode ${modeClass}">${escapeHtml(modeLabel)}</span></div>`)
   }
   if (m.comments)
@@ -234,6 +241,10 @@ function updateLegend() {
     const itemPassenger = L.DomUtil.create('div', 'map-legend__item', body)
     L.DomUtil.create('span', 'map-legend__dot map-legend__dot--primary-green', itemPassenger)
     itemPassenger.appendChild(document.createTextNode(t('eventPage.participants.passenger')))
+
+    const itemBoth = L.DomUtil.create('div', 'map-legend__item', body)
+    L.DomUtil.create('span', 'map-legend__dot map-legend__dot--both', itemBoth)
+    itemBoth.appendChild(document.createTextNode(t('eventPage.participants.both')))
 
     const hint = L.DomUtil.create('div', 'map-legend__hint', body)
     hint.textContent = t('eventPage.participants.legendHint')
@@ -557,6 +568,10 @@ watch(props, (new_val) => {
   background-color: var(--color-primary-green);
 }
 
+.map-legend__dot--both {
+  background: var(--color-mode-both);
+}
+
 .map-legend__hint {
   margin-top: 0.5rem;
   padding-top: 0.5rem;
@@ -642,6 +657,10 @@ watch(props, (new_val) => {
 
 .map-marker-popup__mode--passenger {
   background-color: var(--color-primary-green);
+}
+
+.map-marker-popup__mode--both {
+  background: var(--color-mode-both);
 }
 
 /* Participant marker: name pill anchored above a centered dot */

@@ -61,7 +61,10 @@ const participantMarkers = computed(() => {
       lng: p.longitude!,
       tooltip: `${p.firstName} ${p.lastName}`,
       mode: p.mode,
-      color: p.mode == 'driver' ? '--color-secondary-green' : '--color-primary-green',
+      // CSS variable name (no leading --): "both" is a gradient, see base.css
+      color: p.mode === 'driver' ? '--color-secondary-green'
+        : p.mode === 'both' ? '--color-mode-both'
+        : '--color-primary-green',
       address: p.address,
       phone: p.phoneNumber,
       email: p.showEmail ? p.email : undefined,

@@ -26,6 +26,9 @@ const isErrored = ref(false)
 const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
 const isSubmitting = ref(false)
+const showDeleteConfirm = ref(false)
+const isDeleting = ref(false)
+const deleted = ref(false)
 
 const picker = ref<{
   getLocation: () => { address: string; lat: number; lng: number }
@@ -149,6 +152,40 @@ function onPopupClose() {
   form_resp.value = FormResponse.None
 }
 
+// Soft delete: the backend keeps the row with active=0 and every endpoint
+// then behaves as if the event never existed.
+async function deleteEvent() {
+  isDeleting.value = true
+  try {
+    const response = await api('/api/deleteEvent', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ editToken: props.token }),
+    })
+    if (!response.ok) {
+      form_resp.value = FormResponse.Error
+      try {
+        const resp = await response.json()
+        form_resp_msg.value = resp.error || t('editEvent.popup.deleteErrorDefault')
+      } catch {
+        form_resp_msg.value = t('editEvent.popup.deleteErrorDefault')
+      }
+      return
+    }
+    showDeleteConfirm.value = false
+    deleted.value = true
+  } finally {
+    isDeleting.value = false
+  }
+}
+
+function onDeletedConfirm() {
+  deleted.value = false
+  goHome()
+}
+
 function goHome() {
   router.push('/')
 }
@@ -178,6 +215,22 @@ function goToEvent() {
       </template>
     </PopUp>
   </div>
+  <div v-if="showDeleteConfirm && !deleted">
+    <PopUp :title="t('editEvent.confirmDelete.title')" type="error" @close="showDeleteConfirm = false">
+      <p class="popup__message">{{ t('editEvent.confirmDelete.message') }}</p>
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="showDeleteConfirm = false">{{ $t('editEvent.cancel') }}</button>
+        <button class="btn-accent" type="button" :disabled="isDeleting" @click="deleteEvent()">{{ $t('editEvent.deleteButton') }}</button>
+      </template>
+    </PopUp>
+  </div>
+  <div v-if="deleted">
+    <PopUp :title="t('editEvent.popup.deleteSuccessTitle')" :message="t('editEvent.popup.deleteSuccessDesc')" type="success" @close="onDeletedConfirm">
+      <template #actions>
+        <button class="btn-primary" type="button" @click="onDeletedConfirm()">{{ $t('eventPage.goHome') }}</button>
+      </template>
+    </PopUp>
+  </div>
   <div class="page edit-event">
     <h1>{{ $t('editEvent.title') }}</h1>
 
@@ -192,7 +245,8 @@ function goToEvent() {
       </Card>
     </div>
 
-    <FormLayout v-else :submitting="isSubmitting" :submit-label="t('editEvent.submit')" @submit="submitForm">
+    <template v-else-if="!deleted">
+    <FormLayout :submitting="isSubmitting" :submit-label="t('editEvent.submit')" @submit="submitForm">
       <CardRow>
         <Card variant="borderless">
           <div class="form__row">
@@ -244,6 +298,14 @@ function goToEvent() {
 
       </CardRow>
     </FormLayout>
+
+    <div class="edit-event__delete">
+      <button class="btn-accent edit-event__delete-btn" type="button" @click="showDeleteConfirm = true">
+        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+        {{ $t('editEvent.delete') }}
+      </button>
+    </div>
+    </template>
   </div>
 </template>
 
@@ -275,5 +337,20 @@ function goToEvent() {
 
 .edit-event__btn {
   margin-top: 1rem;
+}
+
+.edit-event__delete {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.edit-event__delete-btn {
+  border-width: 2px;
+}
+
+.edit-event__delete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 </style>

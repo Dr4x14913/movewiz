@@ -80,6 +80,7 @@ EMAIL_LOCALES = {
         'mode': {
             'driver': 'Driver',
             'passenger': 'Passenger',
+            'both': 'Driver or passenger',
         },
     },
     'fr': {
@@ -147,6 +148,7 @@ EMAIL_LOCALES = {
         'mode': {
             'driver': 'Conducteur',
             'passenger': 'Passager',
+            'both': 'Conducteur ou passager',
         },
     },
 }

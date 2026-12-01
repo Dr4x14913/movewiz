@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { router } from '../router'
+
+const { t } = useI18n()
 
 interface Participant {
   firstName: string
@@ -182,6 +185,21 @@ function matches(value: string | undefined, filter: string): boolean {
   return (value ?? '').toLowerCase().includes(f)
 }
 
+// Badge label/color follow the map convention (see Map.vue legend):
+// driver = secondary-green, passenger = primary-green,
+// both = the two greens split in half.
+function modeLabel(mode: string): string {
+  if (mode === 'driver') return t('eventPage.participants.driver')
+  if (mode === 'both') return t('eventPage.participants.both')
+  return t('eventPage.participants.passenger')
+}
+
+function modeBadgeClass(mode: string): string {
+  if (mode === 'driver') return 'participant-table__badge--driver'
+  if (mode === 'both') return 'participant-table__badge--both'
+  return 'participant-table__badge--passenger'
+}
+
 const filteredParticipants = computed(() => {
   return props.participants.filter(p => {
     if (modeFilter.value !== '' && p.mode !== modeFilter.value) return false
@@ -248,6 +266,7 @@ function goSendMessage(token: string) {
                 <option value="">{{ $t('eventPage.participants.filterAll') }}</option>
                 <option value="driver">{{ $t('eventPage.participants.driver') }}</option>
                 <option value="passenger">{{ $t('eventPage.participants.passenger') }}</option>
+                <option value="both">{{ $t('eventPage.participants.both') }}</option>
               </select>
             </td>
             <td><input v-model="colFilters.phone" type="text" class="participant-table__col-filter" :placeholder="$t('eventPage.participants.filterPlaceholder')" :aria-label="$t('eventPage.participants.table.phone')" /></td>
@@ -274,8 +293,8 @@ function goSendMessage(token: string) {
             </span>
           </td>
           <td>
-            <span :class="['participant-table__badge', p.mode === 'driver' ? 'participant-table__badge--driver' : 'participant-table__badge--passenger']">
-              {{ p.mode === 'driver' ? $t('eventPage.participants.driver') : $t('eventPage.participants.passenger') }}
+            <span :class="['participant-table__badge', modeBadgeClass(p.mode)]">
+              {{ modeLabel(p.mode) }}
             </span>
           </td>
           <td class="participant-table__phone">
@@ -551,7 +570,8 @@ function goSendMessage(token: string) {
 }
 
 /* Same convention as the map (markers, legend, popup pill):
-   driver = secondary-green, passenger = primary-green */
+   driver = secondary-green, passenger = primary-green,
+   both = the two greens split in half */
 .participant-table__badge--driver {
   background-color: var(--color-secondary-green);
   color: white;
@@ -559,6 +579,11 @@ function goSendMessage(token: string) {
 
 .participant-table__badge--passenger {
   background-color: var(--color-primary-green);
+  color: white;
+}
+
+.participant-table__badge--both {
+  background: var(--color-mode-both);
   color: white;
 }
 

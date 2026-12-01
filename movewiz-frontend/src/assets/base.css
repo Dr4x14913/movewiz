@@ -7,6 +7,8 @@
   --color-primary-green: #8BC34A;
   --color-secondary-green: #2E7D32;
   --color-primary-orange: #D86C1F;
+  /* "both" mode (driver or passenger): half of each green */
+  --color-mode-both: linear-gradient(135deg, var(--color-secondary-green) 50%, var(--color-primary-green) 50%);
   --color-text-dark: #333333;
   --color-text-medium: #666666;
   --color-navbar-bg: #FDFCF5;
@@ -26,6 +28,8 @@
   --color-primary-green: #9CCC65;
   --color-secondary-green: #4CAF50;
   --color-primary-orange: #E8833D;
+  /* "both" mode (driver or passenger): half of each green */
+  --color-mode-both: linear-gradient(135deg, var(--color-secondary-green) 50%, var(--color-primary-green) 50%);
   --color-text-dark: #EDE7D9;
   --color-text-medium: #B8B09E;
   --color-navbar-bg: #251D14;

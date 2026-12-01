@@ -16,6 +16,7 @@ class Event(db.Model):
     readToken  = db.Column(db.String(255), nullable=False, index=True)
     editToken  = db.Column(db.String(255), nullable=False, index=True)
     comments   = db.Column(db.Text, nullable=True)
+    active     = db.Column(db.Boolean, nullable=False, default=True)
 
     participants = db.relationship('Participant', backref='event', lazy=True)
 
@@ -56,7 +57,8 @@ class Participant(db.Model):
     editToken        = db.Column(db.String(255), nullable=False, index=True)
     
     def get_event(self) -> Event | None:
-        return Event.query.filter_by(id=self.eventId).first()
+        # Deleted events (active=0) are treated as nonexistent everywhere.
+        return Event.query.filter_by(id=self.eventId, active=True).first()
 
     def to_dict(self, force_show_email=False):
         return {

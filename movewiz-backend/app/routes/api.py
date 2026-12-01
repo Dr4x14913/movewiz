@@ -25,6 +25,14 @@ EDITABLE_PARTICIPANT_FIELDS = {
     'phoneNumber', 'notifyMe',
 }
 
+# Roles a participant can pick at registration / in the edit form.
+VALID_MODES = ('driver', 'passenger', 'both')
+
+
+def _active_event_by_token(token, token_type='readToken'):
+    """Look up an event by token, ignoring deleted (active=0) events."""
+    return Event.query.filter_by(**{token_type: token, 'active': True}).first()
+
 
 def _missing_fields(data, required):
     return [f for f in required if f not in data or data[f] is None or data[f] == '']
@@ -325,7 +333,7 @@ def get_event():
         return jsonify({'error': 'Token is required'}), 400
 
     token_type = 'editToken' if is_edit else 'readToken'
-    event = Event.query.filter(getattr(Event, token_type) == token).first()
+    event = _active_event_by_token(token, token_type)
 
     if not event:
         return jsonify({'error': 'Event not found'}), 404
@@ -392,7 +400,7 @@ def edit_event():
     if not edit_token:
         return jsonify({'error': 'Edit token is required'}), 400
 
-    event = Event.query.filter_by(editToken=edit_token).first()
+    event = _active_event_by_token(edit_token, 'editToken')
     if not event:
         return jsonify({'error': 'Event not found'}), 404
 
@@ -410,6 +418,51 @@ def edit_event():
     data.pop('readToken', None)
     data.pop('editToken', None)
     return jsonify({'event': data})
+
+
+@api_bp.route('/api/deleteEvent', methods=['POST'])
+def delete_event():
+    """Delete an event
+
+    Requires valid edit token. Soft delete: the event is kept in the database
+    with active=0, and every endpoint then treats it exactly like a
+    nonexistent event (404).
+
+    ---
+    tags:
+      - Events
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - editToken
+          properties:
+            editToken:
+              type: string
+    responses:
+      200:
+        description: Event deleted
+      400:
+        description: Edit token missing
+      404:
+        description: Event not found
+    """
+    data = request.get_json(silent=True) or {}
+    edit_token = data.get('editToken')
+
+    if not edit_token:
+        return jsonify({'error': 'Edit token is required'}), 400
+
+    event = _active_event_by_token(edit_token, 'editToken')
+    if not event:
+        return jsonify({'error': 'Event not found'}), 404
+
+    event.active = False
+    db.session.commit()
+    return jsonify({'message': 'Event deleted'})
 
 
 @api_bp.route('/api/registerParticipant', methods=['POST'])
@@ -448,8 +501,8 @@ def register_participant():
               format: email
             mode:
               type: string
-              enum: [driver, passenger]
-              description: Role of the participant (driver or passenger)
+              enum: [driver, passenger, both]
+              description: Role of the participant (driver, passenger, or either)
             showEmail:
               type: boolean
             token:
@@ -498,8 +551,8 @@ def register_participant():
     first_name = data.get('firstName')
     last_name = data.get('lastName')
     mode = data.get('mode')
-    if mode not in ('driver', 'passenger'):
-        return jsonify({'error': "Invalid mode. Must be 'driver' or 'passenger'"}), 400
+    if mode not in VALID_MODES:
+        return jsonify({'error': "Invalid mode. Must be 'driver', 'passenger' or 'both'"}), 400
 
     show_email = data.get('showEmail')
     token = data.get('token')
@@ -517,7 +570,7 @@ def register_participant():
     if not verify_turnstile(data.get('turnstileToken')):
         return jsonify({'error': 'Invalid or missing Turnstile token'}), 401
 
-    event = Event.query.filter_by(readToken=token).first()
+    event = _active_event_by_token(token, 'readToken')
     if not event:
         return jsonify({'error': 'Event not found'}), 404
 
@@ -630,7 +683,7 @@ def edit_participant():
               format: email
             mode:
               type: string
-              enum: [driver, passenger]
+              enum: [driver, passenger, both]
             showEmail:
               type: boolean
             latitude:
@@ -661,7 +714,7 @@ def edit_participant():
         return jsonify({'error': 'Edit token is required'}), 400
 
     participant = Participant.query.filter_by(editToken=edit_token).first()
-    if not participant:
+    if not participant or participant.get_event() is None:
         return jsonify({'error': 'Participant not found'}), 404
 
     updates = {k: v for k, v in data.items()
@@ -674,7 +727,7 @@ def edit_participant():
         if field in ('firstName', 'lastName'):
             ok = _validate_string(value, 255)
         elif field == 'mode':
-            ok = value in ('driver', 'passenger')
+            ok = value in VALID_MODES
         elif field in ('showEmail', 'notifyMe'):
             ok = isinstance(value, bool)
         elif field == 'latitude':
@@ -743,7 +796,7 @@ def get_participant():
         return jsonify({'error': 'Token is required'}), 400
 
     participant = Participant.query.filter_by(editToken=token).first()
-    if not participant:
+    if not participant or participant.get_event() is None:
         return jsonify({'error': 'Participant not found'}), 404
 
     data = participant.to_dict(force_show_email=True)
@@ -811,7 +864,8 @@ def get_participants():
     token = request.args.get('token')
 
     event = Event.query.filter(
-        (Event.readToken == token) | (Event.editToken == token)
+        ((Event.readToken == token) | (Event.editToken == token))
+        & (Event.active == True)
     ).first()
     if not event:
         return jsonify({'error': 'Event not found or invalid token'}), 404

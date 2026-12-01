@@ -219,6 +219,7 @@ function goHome() {
               <select id="edit-mode" v-model="mode" required>
                 <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
                 <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
+                <option value="both">{{ $t('registerParticipant.details.both') }}</option>
               </select>
             </div>
 
