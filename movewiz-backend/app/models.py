@@ -17,6 +17,8 @@ class Event(db.Model):
     editToken  = db.Column(db.String(255), nullable=False, index=True)
     comments   = db.Column(db.Text, nullable=True)
     active     = db.Column(db.Boolean, nullable=False, default=True)
+    createdAt  = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp())
+    updatedAt  = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
 
     participants = db.relationship('Participant', backref='event', lazy=True)
 
@@ -55,6 +57,8 @@ class Participant(db.Model):
     notifyMe         = db.Column(db.Boolean, nullable=False)
     contactToken     = db.Column(db.String(255), nullable=False, index=True)
     editToken        = db.Column(db.String(255), nullable=False, index=True)
+    createdAt        = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp())
+    updatedAt        = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
     
     def get_event(self) -> Event | None:
         # Deleted events (active=0) are treated as nonexistent everywhere.
