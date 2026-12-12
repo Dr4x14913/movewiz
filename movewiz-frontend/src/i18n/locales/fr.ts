@@ -124,6 +124,10 @@ export default {
       deleteErrorDefault: 'Une erreur est survenue pendant la suppression. Veuillez réessayer.',
     },
     submit: 'Enregistrer les modifications',
+    confirm: {
+      title: 'Confirmer les modifications de l\'événement',
+      validate: 'Valider',
+    },
     delete: 'Supprimer l\'événement',
     deleteButton: 'Supprimer',
     cancel: 'Annuler',

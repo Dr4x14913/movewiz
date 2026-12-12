@@ -1,6 +1,6 @@
+<script setup lang="ts">
 import Spinner from './Spinner.vue'
 
-<script setup lang="ts">
 const props = withDefaults(defineProps<{
   submitting?: boolean
   noSubmitBtn?: boolean

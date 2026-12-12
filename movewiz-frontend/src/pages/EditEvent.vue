@@ -5,6 +5,7 @@ import Card from '../components/Card.vue'
 import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
 import EventForm, { type EventFormValues } from '../components/EventForm.vue'
+import EventSummary from '../components/EventSummary.vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -25,6 +26,8 @@ const isErrored = ref(false)
 const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
 const isSubmitting = ref(false)
+const showConfirm = ref(false)
+const summary = ref<EventFormValues | null>(null)
 const showDeleteConfirm = ref(false)
 const isDeleting = ref(false)
 const deleted = ref(false)
@@ -90,7 +93,16 @@ async function fetchEvent() {
   }
 }
 
-async function submitForm() {
+// First step: snapshot the form and show the confirmation popup.
+// The API call itself only happens on "Valider" (saveEvent).
+function submitForm() {
+  const values = eventFormRef.value?.getValues()
+  if (!values) return
+  summary.value = values
+  showConfirm.value = true
+}
+
+async function saveEvent() {
   isSubmitting.value = true
   try {
     const values = eventFormRef.value?.getValues()
@@ -117,6 +129,7 @@ async function submitForm() {
     })
 
     if (!response.ok) {
+      showConfirm.value = false
       form_resp.value = FormResponse.Error
       try {
         const resp = await response.json()
@@ -125,6 +138,7 @@ async function submitForm() {
         form_resp_msg.value = t('editEvent.popup.errorDefault')
       }
     } else {
+      showConfirm.value = false
       form_resp.value = FormResponse.Success
       form_resp_msg.value = t('editEvent.popup.successDesc')
     }
@@ -202,6 +216,15 @@ function goToEvent() {
       <template #actions>
         <button v-if="readUrl" class="btn-primary" type="button" @click="goToEvent()">{{ $t('eventPage.access.btn') }}</button>
         <button v-else class="btn-primary" type="button" @click="goHome()">{{ $t('eventPage.goHome') }}</button>
+      </template>
+    </PopUp>
+  </div>
+  <div v-if="showConfirm">
+    <PopUp :title="t('editEvent.confirm.title')" @close="showConfirm = false">
+      <EventSummary v-if="summary" :values="summary" />
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="showConfirm = false">{{ $t('editEvent.cancel') }}</button>
+        <button class="btn-primary" type="button" :disabled="isSubmitting" @click="saveEvent">{{ $t('editEvent.confirm.validate') }}</button>
       </template>
     </PopUp>
   </div>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { api } from '../api'
 import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
 import EventForm, { type EventFormValues } from '../components/EventForm.vue'
+import EventSummary from '../components/EventSummary.vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -22,23 +23,6 @@ const showConfirm = ref(false)
 const successReadUrl = ref('')
 const successWriteUrl = ref('')
 const summary = ref<EventFormValues | null>(null)
-
-function formatDate(dateStr: string): string {
-  const dsLocale = locale.value === 'fr' ? 'fr-FR' : 'en-US'
-  return new Date(dateStr).toLocaleDateString(dsLocale, {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-// Contact line of the confirmation summary: name and email merged
-// (whichever is filled in), e.g. "Jean Dupont · jean@example.com".
-const contactLine = computed(() => {
-  if (!summary.value) return ''
-  const name = `${summary.value.firstName} ${summary.value.lastName}`.trim()
-  return [name, summary.value.email].filter(Boolean).join(' · ')
-})
 
 // First step: validate the location, then show the confirmation popup.
 // The API call itself only happens on "Valider" (createEvent).
@@ -145,27 +129,7 @@ function goHome() {
     </PopUp>
   </div>
   <PopUp v-if="showConfirm" :title="t('createEvent.confirm.title')" @close="showConfirm = false">
-    <div class="create-event__summary">
-      <div class="create-event__summary-item">
-        <span class="create-event__summary-label">{{ $t('createEvent.details.eventName') }}</span>
-        <span>{{ summary?.eventName }} · {{ summary ? formatDate(summary.date) : '' }}</span>
-      </div>
-      <div v-if="contactLine" class="create-event__summary-item">
-        <span class="create-event__summary-label">{{ $t('eventPage.fields.contact') }}</span>
-        <span>{{ contactLine }}</span>
-      </div>
-      <div class="create-event__summary-item">
-        <span class="create-event__summary-label">{{ $t('common.address.label') }}</span>
-        <span>{{ summary?.address }}</span>
-      </div>
-      <div v-if="summary?.comments" class="create-event__summary-item">
-        <span class="create-event__summary-label">{{ $t('createEvent.details.comments') }}</span>
-        <span>{{ summary.comments }}</span>
-      </div>
-      <div v-if="summary && summary.email.trim()" class="create-event__summary-item">
-        <span>{{ summary.organizerNotify ? $t('createEvent.confirm.notifyYes') : $t('createEvent.confirm.notifyNo') }}</span>
-      </div>
-    </div>
+    <EventSummary v-if="summary" :values="summary" />
     <template #actions>
       <button class="btn-secondary" type="button" @click="showConfirm = false">{{ $t('createEvent.confirm.cancel') }}</button>
       <button class="btn-primary" type="button" :disabled="isSubmitting" @click="createEvent">{{ $t('createEvent.confirm.validate') }}</button>
@@ -187,35 +151,6 @@ function goHome() {
 .create-event h1 {
   color: var(--color-primary-green);
   margin-bottom: 0.25rem;
-}
-
-/* Confirmation popup summary (slot content rendered inside PopUp) */
-.create-event__summary {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  text-align: left;
-}
-
-.create-event__summary-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.create-event__summary-label {
-  font-family: var(--font-heading);
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-text-medium);
-}
-
-.create-event__summary-item > span:last-child {
-  color: var(--color-text-dark);
-  font-size: 0.95rem;
-  word-break: break-word;
 }
 
 /* Success popup content: slot content is compiled in this component's

@@ -124,6 +124,10 @@ export default {
       deleteErrorDefault: 'An error occurred while deleting the event. Please try again.',
     },
     submit: 'Save Changes',
+    confirm: {
+      title: 'Confirm Event Changes',
+      validate: 'Confirm',
+    },
     delete: 'Delete event',
     deleteButton: 'Delete',
     cancel: 'Cancel',
