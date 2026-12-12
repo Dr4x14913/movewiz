@@ -28,6 +28,9 @@ const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
 const isSubmitting = ref(false)
 const showConfirm = ref(false)
+const showDeleteConfirm = ref(false)
+const isDeleting = ref(false)
+const deleted = ref(false)
 
 const picker = ref<{
   getLocation: () => { address: string; lat: number; lng: number }
@@ -186,6 +189,39 @@ function onPopupClose() {
   form_resp.value = FormResponse.None
 }
 
+function cancelEdits() {
+  // Reloading refetches the participant from the API, discarding unsaved changes.
+  window.location.reload()
+}
+
+async function deleteRegistration() {
+  isDeleting.value = true
+  try {
+    const response = await api('/api/deleteParticipant', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ editToken: props.token }),
+    })
+    if (!response.ok) {
+      showDeleteConfirm.value = false
+      form_resp.value = FormResponse.Error
+      try {
+        const resp = await response.json()
+        form_resp_msg.value = resp.error || t('editParticipant.popup.deleteErrorDefault')
+      } catch {
+        form_resp_msg.value = t('editParticipant.popup.deleteErrorDefault')
+      }
+      return
+    }
+    showDeleteConfirm.value = false
+    deleted.value = true
+  } finally {
+    isDeleting.value = false
+  }
+}
+
 function goHome() {
   router.push('/')
 }
@@ -236,6 +272,22 @@ function goToEvent() {
       </template>
     </PopUp>
   </div>
+  <div v-if="deleted">
+    <PopUp :title="t('editParticipant.popup.deleteSuccessTitle')" :message="t('editParticipant.popup.deleteSuccessDesc')" type="success" @close="goHome">
+      <template #actions>
+        <button class="btn-primary" type="button" @click="goHome()">{{ $t('eventPage.goHome') }}</button>
+      </template>
+    </PopUp>
+  </div>
+  <div v-if="showDeleteConfirm && !deleted">
+    <PopUp :title="t('editParticipant.confirmDelete.title')" type="error" @close="showDeleteConfirm = false">
+      <p class="popup__message">{{ t('editParticipant.confirmDelete.message') }}</p>
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="showDeleteConfirm = false">{{ $t('editParticipant.cancel') }}</button>
+        <button class="btn-accent" type="button" :disabled="isDeleting" @click="deleteRegistration()">{{ $t('editParticipant.deleteButton') }}</button>
+      </template>
+    </PopUp>
+  </div>
   <div v-if="form_resp == FormResponse.Error">
     <PopUp :title="t('editParticipant.popup.errorTitle')" :message="form_resp_msg" type="error" @close="onPopupClose" />
   </div>
@@ -261,7 +313,8 @@ function goToEvent() {
       </Card>
     </div>
 
-    <FormLayout v-else :submitting="isSubmitting" :submit-label="t('editParticipant.submit')" @submit="submitForm">
+    <template v-else>
+      <FormLayout :submitting="isSubmitting" :submit-label="t('editParticipant.submit')" @submit="submitForm">
       <CardRow>
         <Card variant="borderless">
           <div class="form__row">
@@ -325,7 +378,18 @@ function goToEvent() {
           </div>
         </Card>
       </CardRow>
-    </FormLayout>
+      </FormLayout>
+
+      <div class="edit-participant__actions">
+        <button class="btn-accent edit-participant__delete-btn" type="button" @click="showDeleteConfirm = true">
+          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+          {{ $t('editParticipant.delete') }}
+        </button>
+        <button class="btn-secondary edit-participant__cancel-btn" type="button" @click="cancelEdits">
+          {{ $t('editParticipant.cancel') }}
+        </button>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -350,6 +414,23 @@ function goToEvent() {
 
 .edit-participant__btn {
   margin-top: 1rem;
+}
+
+.edit-participant__actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.edit-participant__delete-btn {
+  border-width: 2px;
+}
+
+.edit-participant__delete-btn:disabled,
+.edit-participant__cancel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .edit-participant-summary {

@@ -52,6 +52,7 @@ const locationPickerRef = ref<{
 const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
 const isSubmitting = ref(false)
+const showConfirm = ref(false)
 
 function clearForm() {
   firstName.value = ''
@@ -84,7 +85,24 @@ function onPhoneInput(event: Event) {
   phoneNumber.value = cleaned
 }
 
-async function submitForm() {
+// First step: show the confirmation popup. The API call itself only
+// happens on "Valider" (registerParticipant).
+function submitForm() {
+  showConfirm.value = true
+}
+
+function currentAddress(): string {
+  const pickerLocation = locationPickerRef.value?.getLocation()
+  return pickerLocation ? pickerLocation.address : address.value
+}
+
+function modeLabel(mode: string): string {
+  if (mode === 'driver') return t('registerParticipant.details.driver')
+  if (mode === 'both') return t('registerParticipant.details.both')
+  return t('registerParticipant.details.passenger')
+}
+
+async function registerParticipant() {
   isSubmitting.value = true
   try {
     // The address sent to the backend is the text currently in the address
@@ -117,6 +135,7 @@ async function submitForm() {
     })
 
     if (!response.ok) {
+      showConfirm.value = false
       form_resp.value = FormResponse.Error
       try {
         const resp = await response.json()
@@ -130,6 +149,7 @@ async function submitForm() {
         form_resp_msg.value = t('registerParticipant.popup.errorDefault')
       }
     } else {
+      showConfirm.value = false
       form_resp.value = FormResponse.Success
       form_resp_msg.value = t('registerParticipant.popup.successDesc')
       emit('registered')
@@ -159,6 +179,46 @@ function onSuccessConfirm() {
 </script>
 
 <template>
+  <div v-if="showConfirm">
+    <PopUp :title="t('registerParticipant.confirm.title')" @close="showConfirm = false">
+      <div class="register-summary">
+        <div class="register-summary__item">
+          <span class="register-summary__label">{{ $t('eventPage.fields.contact') }}</span>
+          <span>{{ firstName }} {{ lastName }}</span>
+        </div>
+        <div class="register-summary__item">
+          <span class="register-summary__label">{{ $t('eventPage.fields.email') }}</span>
+          <span>{{ email }}</span>
+        </div>
+        <div class="register-summary__item">
+          <span class="register-summary__label">{{ $t('registerParticipant.details.mode') }}</span>
+          <span>{{ modeLabel(mode) }}</span>
+        </div>
+        <div class="register-summary__item">
+          <span class="register-summary__label">{{ $t('common.address.label') }}</span>
+          <span>{{ currentAddress() }}</span>
+        </div>
+        <div v-if="phoneNumber" class="register-summary__item">
+          <span class="register-summary__label">{{ $t('registerParticipant.details.phoneNumber') }}</span>
+          <span>{{ phoneNumber }}</span>
+        </div>
+        <div v-if="comments" class="register-summary__item">
+          <span class="register-summary__label">{{ $t('registerParticipant.details.comments') }}</span>
+          <span>{{ comments }}</span>
+        </div>
+        <div v-if="notifyMe" class="register-summary__item">
+          <span>{{ $t('registerParticipant.details.notifyMe') }}</span>
+        </div>
+        <div v-if="hideEmail" class="register-summary__item">
+          <span>{{ $t('registerParticipant.details.hideEmail') }}</span>
+        </div>
+      </div>
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="showConfirm = false">{{ $t('registerParticipant.confirm.cancel') }}</button>
+        <button class="btn-primary" type="button" :disabled="isSubmitting" @click="registerParticipant()">{{ $t('registerParticipant.confirm.validate') }}</button>
+      </template>
+    </PopUp>
+  </div>
   <div v-if="form_resp == FormResponse.Error">
     <PopUp :title="t('registerParticipant.popup.errorTitle')" :message="form_resp_msg" type='error' @close='onPopupClose' />
   </div>
@@ -249,3 +309,32 @@ function onSuccessConfirm() {
   </div>
 </template>
 
+<style scoped>
+.register-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.register-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.register-summary__label {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-medium);
+}
+
+.register-summary__item > span:last-child {
+  color: var(--color-text-dark);
+  font-size: 0.95rem;
+  word-break: break-word;
+}
+</style>

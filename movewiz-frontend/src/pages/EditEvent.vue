@@ -6,6 +6,8 @@ import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
 import EventForm, { type EventFormValues } from '../components/EventForm.vue'
 import EventSummary from '../components/EventSummary.vue'
+import ParticipantTable from '../components/ParticipantTable.vue'
+import { sanitizePhone } from '../phone'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -35,6 +37,38 @@ const deleted = ref(false)
 const eventFormRef = ref<InstanceType<typeof EventForm> | null>(null)
 const readUrl = ref('')
 
+interface AdminParticipant {
+  id?: number
+  firstName: string
+  lastName: string
+  mode: string
+  phoneNumber?: string
+  email?: string
+  showEmail?: boolean
+  address?: string
+  comments?: string
+  notifyMe?: boolean
+  latitude?: number
+  longitude?: number
+  registrationDate?: string
+}
+
+const adminParticipants = ref<AdminParticipant[]>([])
+const adminEdit = ref<AdminParticipant | null>(null)
+const adminEditForm = ref({
+  firstName: '',
+  lastName: '',
+  email: '',
+  mode: 'passenger',
+  phoneNumber: '',
+  comments: '',
+  showEmail: true,
+  notifyMe: false,
+})
+const adminDeleteTarget = ref<AdminParticipant | null>(null)
+const adminSaving = ref(false)
+const adminPopup = ref<{ type: 'success' | 'error'; msg: string } | null>(null)
+
 const initialValues = ref<EventFormValues | undefined>(undefined)
 
 let loadSeq = 0
@@ -56,6 +90,7 @@ watch(() => props.token, (newToken, oldToken) => {
   form_resp_msg.value = ''
   isErrored.value = false
   isLoading.value = true
+  adminParticipants.value = []
   fetchEvent()
 })
 
@@ -73,6 +108,7 @@ async function fetchEvent() {
     const event = data.event
     readUrl.value = event.readUrl || ''
     isLoading.value = false
+    fetchAdminParticipants()
     initialValues.value = {
       eventName: event.eventName,
       date: event.datePicker,
@@ -190,6 +226,109 @@ function onDeletedConfirm() {
   goHome()
 }
 
+// Organizer participant management: the event edit token authorizes edits and
+// deletes on any participant of this event, keyed by participantId.
+async function fetchAdminParticipants() {
+  if (!props.token) return
+  try {
+    const res = await api('/api/getParticipants?token=' + props.token)
+    const data = await res.json()
+    if (res.ok && Array.isArray(data)) {
+      // Newest registrations first, same convention as the event page.
+      adminParticipants.value = [...data].sort((a: AdminParticipant, b: AdminParticipant) =>
+        (b.registrationDate || '').localeCompare(a.registrationDate || ''))
+    }
+  } catch (err) {
+    console.error('Failed to fetch participants:', err)
+  }
+}
+
+function openAdminEdit(p: AdminParticipant) {
+  adminEdit.value = p
+  adminEditForm.value = {
+    firstName: p.firstName,
+    lastName: p.lastName,
+    email: p.email || '',
+    mode: p.mode || 'passenger',
+    phoneNumber: sanitizePhone(p.phoneNumber || ''),
+    comments: p.comments || '',
+    showEmail: p.showEmail !== false,
+    notifyMe: p.notifyMe || false,
+  }
+}
+
+function onAdminPhoneInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  const cleaned = sanitizePhone(input.value)
+  if (cleaned !== input.value) {
+    input.value = cleaned
+  }
+  adminEditForm.value.phoneNumber = cleaned
+}
+
+async function saveAdminEdit() {
+  const target = adminEdit.value
+  if (!target) return
+  adminSaving.value = true
+  try {
+    const response = await api('/api/editParticipant', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        editToken: props.token,
+        participantId: target.id,
+        email: adminEditForm.value.email,
+        firstName: adminEditForm.value.firstName,
+        lastName: adminEditForm.value.lastName,
+        mode: adminEditForm.value.mode,
+        phoneNumber: adminEditForm.value.phoneNumber,
+        comments: adminEditForm.value.comments,
+        latitude: target.latitude,
+        longitude: target.longitude,
+        address: target.address,
+        notifyMe: adminEditForm.value.notifyMe,
+        showEmail: adminEditForm.value.showEmail,
+      }),
+    })
+    if (!response.ok) {
+      adminPopup.value = { type: 'error', msg: t('editEvent.popup.errorDefault') }
+      return
+    }
+    adminEdit.value = null
+    adminPopup.value = { type: 'success', msg: t('editEvent.participants.saveSuccess') }
+    fetchAdminParticipants()
+  } finally {
+    adminSaving.value = false
+  }
+}
+
+async function confirmAdminDelete() {
+  const target = adminDeleteTarget.value
+  if (!target) return
+  adminSaving.value = true
+  try {
+    const response = await api('/api/deleteParticipant', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ editToken: props.token, participantId: target.id }),
+    })
+    if (!response.ok) {
+      adminDeleteTarget.value = null
+      adminPopup.value = { type: 'error', msg: t('editEvent.popup.deleteErrorDefault') }
+      return
+    }
+    adminDeleteTarget.value = null
+    adminPopup.value = { type: 'success', msg: t('editEvent.participants.deleteSuccess') }
+    fetchAdminParticipants()
+  } finally {
+    adminSaving.value = false
+  }
+}
+
 function goHome() {
   router.push('/')
 }
@@ -244,6 +383,66 @@ function goToEvent() {
       </template>
     </PopUp>
   </div>
+  <div v-if="adminPopup">
+    <PopUp :title="adminPopup.type === 'success' ? '' : t('editEvent.popup.errorTitle')" :message="adminPopup.msg" :type="adminPopup.type" @close="adminPopup = null" />
+  </div>
+  <div v-if="adminEdit">
+    <PopUp :title="t('editEvent.participants.editTitle')" @close="adminEdit = null">
+      <div class="form__row">
+        <div class="form__field">
+          <label for="admin-participant-first-name">{{ $t('registerParticipant.contact.firstName') }}</label>
+          <input id="admin-participant-first-name" type="text" v-model="adminEditForm.firstName" />
+        </div>
+        <div class="form__field">
+          <label for="admin-participant-last-name">{{ $t('registerParticipant.contact.lastName') }}</label>
+          <input id="admin-participant-last-name" type="text" v-model="adminEditForm.lastName" />
+        </div>
+        <div class="form__field">
+          <label for="admin-participant-email">{{ $t('registerParticipant.contact.email') }}</label>
+          <input id="admin-participant-email" type="email" v-model="adminEditForm.email" />
+        </div>
+        <div class="form__field">
+          <label for="admin-participant-mode">{{ $t('registerParticipant.details.mode') }}</label>
+          <select id="admin-participant-mode" v-model="adminEditForm.mode">
+            <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
+            <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
+            <option value="both">{{ $t('registerParticipant.details.both') }}</option>
+          </select>
+        </div>
+        <div class="form__field">
+          <label for="admin-participant-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
+          <input id="admin-participant-phone" type="tel" v-model="adminEditForm.phoneNumber" @input="onAdminPhoneInput" />
+        </div>
+        <div class="form__field form__field--full">
+          <label for="admin-participant-comments">{{ $t('registerParticipant.details.comments') }}</label>
+          <textarea id="admin-participant-comments" v-model="adminEditForm.comments" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="form__checkboxes">
+        <label class="form__checkbox">
+          <input type="checkbox" v-model="adminEditForm.showEmail" />
+          {{ $t('registerParticipant.details.showEmailLabel') }}
+        </label>
+        <label class="form__checkbox">
+          <input type="checkbox" v-model="adminEditForm.notifyMe" />
+          {{ $t('registerParticipant.details.notifyMe') }}
+        </label>
+      </div>
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="adminEdit = null">{{ $t('editEvent.cancel') }}</button>
+        <button class="btn-primary" type="button" :disabled="adminSaving" @click="saveAdminEdit">{{ $t('editEvent.participants.save') }}</button>
+      </template>
+    </PopUp>
+  </div>
+  <div v-if="adminDeleteTarget">
+    <PopUp :title="t('editEvent.participants.confirmDeleteTitle')" type="error" @close="adminDeleteTarget = null">
+      <p class="popup__message">{{ t('editEvent.participants.confirmDeleteMessage', { name: `${adminDeleteTarget.firstName} ${adminDeleteTarget.lastName}` }) }}</p>
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="adminDeleteTarget = null">{{ $t('editEvent.cancel') }}</button>
+        <button class="btn-accent" type="button" :disabled="adminSaving" @click="confirmAdminDelete()">{{ $t('editEvent.deleteButton') }}</button>
+      </template>
+    </PopUp>
+  </div>
   <div class="page edit-event">
     <h1>{{ $t('editEvent.title') }}</h1>
 
@@ -272,6 +471,18 @@ function goToEvent() {
         {{ $t('editEvent.cancel') }}
       </button>
     </div>
+
+    <Card v-if="!isErrored" class="edit-event__participants-card" variant="borderless" collapsible :default-expanded="false">
+      <template #title>
+        <span>{{ $t('editEvent.participants.titleWithCount', { count: adminParticipants.length }) }}</span>
+      </template>
+      <ParticipantTable
+        :participants="adminParticipants"
+        admin
+        @edit="openAdminEdit"
+        @remove="adminDeleteTarget = $event"
+      />
+    </Card>
     </template>
   </div>
 </template>
@@ -296,6 +507,10 @@ function goToEvent() {
 
 .edit-event__btn {
   margin-top: 1rem;
+}
+
+.edit-event__participants-card {
+  margin-top: 1.5rem;
 }
 
 .edit-event__actions {

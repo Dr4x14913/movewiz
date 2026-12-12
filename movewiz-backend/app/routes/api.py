@@ -117,6 +117,80 @@ def _validate_event_updates(data):
     return updates, errors
 
 
+def _validate_participant_updates(data):
+    """Validate the participant fields a client may update.
+
+    Returns (updates, errors): updates maps whitelisted fields to
+    normalized values (coordinates as floats), errors lists the names of
+    the invalid fields. Unknown keys are dropped, not applied.
+    """
+    updates = {}
+    errors = []
+    for field, value in data.items():
+        if field not in EDITABLE_PARTICIPANT_FIELDS or value is None:
+            continue
+        if field in ('firstName', 'lastName'):
+            ok = _validate_string(value, 255)
+        elif field == 'mode':
+            ok = value in VALID_MODES
+        elif field in ('showEmail', 'notifyMe'):
+            ok = isinstance(value, bool)
+        elif field == 'latitude':
+            value = _validate_coord(value, -90, 90)
+            ok = value is not None
+        elif field == 'longitude':
+            value = _validate_coord(value, -180, 180)
+            ok = value is not None
+        elif field == 'address':
+            ok = _validate_string(value, 65535)
+        elif field == 'comments':
+            ok = isinstance(value, str)
+        elif field == 'phoneNumber':
+            ok = _validate_string(value, 20)
+        else:
+            ok = False
+        if ok:
+            updates[field] = value
+        else:
+            errors.append(field)
+    return updates, errors
+
+
+def _participant_from_request(data):
+    """Resolve the participant a mutation targets from the request body.
+
+    Two authorization paths are supported:
+    - editToken only: the participant acts on their own registration.
+    - editToken + participantId: the token is the event edit token and the
+      organizer acts on the participant with that id in the same event.
+
+    Returns (participant, error_response); exactly one is not None.
+    """
+    token = data.get('editToken')
+    if not token:
+        return None, (jsonify({'error': 'Edit token is required'}), 400)
+
+    participant_id = data.get('participantId')
+    if participant_id is not None:
+        try:
+            participant_id = int(participant_id)
+        except (TypeError, ValueError):
+            return None, (jsonify({'error': 'Invalid participantId'}), 400)
+        event = _active_event_by_token(token, 'editToken')
+        if not event:
+            return None, (jsonify({'error': 'Event not found'}), 404)
+        participant = Participant.query.filter_by(
+            id=participant_id, eventId=event.id).first()
+        if not participant:
+            return None, (jsonify({'error': 'Participant not found'}), 404)
+        return participant, None
+
+    participant = Participant.query.filter_by(editToken=token).first()
+    if not participant or participant.get_event() is None:
+        return None, (jsonify({'error': 'Participant not found'}), 404)
+    return participant, None
+
+
 def _frontend_url(path, token):
     """Build a public frontend link from the trusted FRONTEND_BASE_URL config.
 
@@ -666,7 +740,11 @@ def register_participant():
 def edit_participant():
     """Update participant fields
 
-    Requires valid edit token generated during participant registration.
+    Two authorization paths:
+    - editToken: the participant edit token generated during registration
+      (the participant edits their own registration).
+    - editToken + participantId: the event edit token (the event organizer
+      edits any participant of that event).
 
     ---
     tags:
@@ -682,6 +760,10 @@ def edit_participant():
           properties:
             editToken:
               type: string
+              description: Participant edit token, or event edit token when participantId is given
+            participantId:
+              type: integer
+              description: Id of the participant to update; requires the event edit token
             firstName:
               type: string
             lastName:
@@ -711,51 +793,18 @@ def edit_participant():
       200:
         description: Participant updated
       400:
-        description: Edit token missing / no fields to update
+        description: Edit token missing / invalid participantId / no fields to update / invalid field values
       404:
-        description: Participant not found
+        description: Participant or event not found
     """
-    data = request.get_json()
-    edit_token = data.get('editToken')
+    data = request.get_json(silent=True) or {}
+    participant, error = _participant_from_request(data)
+    if error:
+        return error
 
-    if not edit_token:
-        return jsonify({'error': 'Edit token is required'}), 400
-
-    participant = Participant.query.filter_by(editToken=edit_token).first()
-    if not participant or participant.get_event() is None:
-        return jsonify({'error': 'Participant not found'}), 404
-
-    updates = {k: v for k, v in data.items()
-               if k in EDITABLE_PARTICIPANT_FIELDS and v is not None}
+    updates, errors = _validate_participant_updates(data)
     if not updates:
         return jsonify({'error': 'No fields to update'}), 400
-
-    errors = []
-    for field, value in updates.items():
-        if field in ('firstName', 'lastName'):
-            ok = _validate_string(value, 255)
-        elif field == 'mode':
-            ok = value in VALID_MODES
-        elif field in ('showEmail', 'notifyMe'):
-            ok = isinstance(value, bool)
-        elif field == 'latitude':
-            ok = _validate_coord(value, -90, 90) is not None
-            if ok:
-                updates[field] = _validate_coord(value, -90, 90)
-        elif field == 'longitude':
-            ok = _validate_coord(value, -180, 180) is not None
-            if ok:
-                updates[field] = _validate_coord(value, -180, 180)
-        elif field == 'address':
-            ok = _validate_string(value, 65535)
-        elif field == 'comments':
-            ok = isinstance(value, str)
-        elif field == 'phoneNumber':
-            ok = _validate_string(value, 20)
-        else:
-            ok = False
-        if not ok:
-            errors.append(field)
     if errors:
         return jsonify({'error': f'Invalid fields: {", ".join(sorted(errors))}'}), 400
 
@@ -768,6 +817,52 @@ def edit_participant():
     data_out.pop('editToken', None)
     data_out.pop('contactToken', None)
     return jsonify({'participant': data_out})
+
+
+@api_bp.route('/api/deleteParticipant', methods=['POST'])
+def delete_participant():
+    """Delete a participant registration
+
+    Two authorization paths:
+    - editToken: the participant edit token generated during registration
+      (the participant deletes their own registration).
+    - editToken + participantId: the event edit token (the event organizer
+      deletes any participant of that event).
+
+    ---
+    tags:
+      - Participants
+    parameters:
+      - in: body
+        name: body
+        required: true
+        schema:
+          type: object
+          required:
+            - editToken
+          properties:
+            editToken:
+              type: string
+              description: Participant edit token, or event edit token when participantId is given
+            participantId:
+              type: integer
+              description: Id of the participant to delete; requires the event edit token
+    responses:
+      200:
+        description: Participant deleted
+      400:
+        description: Edit token missing / invalid participantId
+      404:
+        description: Participant or event not found
+    """
+    data = request.get_json(silent=True) or {}
+    participant, error = _participant_from_request(data)
+    if error:
+        return error
+
+    db.session.delete(participant)
+    db.session.commit()
+    return jsonify({'message': 'Participant deleted'})
 
 
 @api_bp.route('/api/getParticipant', methods=['GET'])
@@ -882,7 +977,7 @@ def get_participants():
         return jsonify({'error': 'Event not found or invalid token'}), 404
 
     participants = Participant.query.filter_by(eventId=event.id).all()
-    return jsonify([p.to_dict() for p in participants])
+    return jsonify([{'id': p.id, **p.to_dict()} for p in participants])
 
 
 @api_bp.route('/api/contactParticipant', methods=['POST'])

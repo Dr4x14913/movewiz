@@ -6,7 +6,8 @@ import { router } from '../router'
 
 const { t } = useI18n()
 
-interface Participant {
+export interface Participant {
+  id?: number
   firstName: string
   lastName: string
   mode: string
@@ -20,13 +21,19 @@ interface Participant {
   comments?: string
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   participants: Participant[],
   nameFilter?: string,
-}>()
+  // Organizer mode: shows an actions column with edit/delete buttons
+  admin?: boolean,
+}>(), {
+  admin: false,
+})
 
 const emit = defineEmits<{
   filtered: [participants: Participant[]]
+  edit: [participant: Participant]
+  remove: [participant: Participant]
 }>()
 
 const modeFilter = ref('')
@@ -202,7 +209,8 @@ function modeBadgeClass(mode: string): string {
 
 const filteredParticipants = computed(() => {
   return props.participants.filter(p => {
-    if (modeFilter.value !== '' && p.mode !== modeFilter.value) return false
+    if (modeFilter.value !== '' && p.mode !== modeFilter.value &&
+        p.mode !== 'both') return false
 
     return matches(`${p.firstName} ${p.lastName}`, colFilters.value.name)
       && matches(p.phoneNumber, colFilters.value.phone)
@@ -215,6 +223,50 @@ const hasActiveFilters = computed(() =>
   modeFilter.value !== '' ||
   Object.values(colFilters.value).some(v => v.trim() !== '')
 )
+
+// Column sorting: click a header to sort by that column, click again to
+// flip direction. Empty values (phone/email/address/comments-less rows)
+// always sink to the bottom regardless of direction.
+type SortKey = 'name' | 'mode' | 'phone' | 'email' | 'address'
+
+const sortKey = ref<SortKey | null>(null)
+const sortAsc = ref(true)
+
+function toggleSort(key: SortKey) {
+  if (sortKey.value === key) {
+    sortAsc.value = !sortAsc.value
+  } else {
+    sortKey.value = key
+    sortAsc.value = true
+  }
+}
+
+function sortIndicator(key: SortKey): string {
+  if (sortKey.value !== key) return '⇅'
+  return sortAsc.value ? '▲' : '▼'
+}
+
+function sortValue(p: Participant, key: SortKey): string {
+  if (key === 'name') return `${p.firstName} ${p.lastName}`.trim().toLowerCase()
+  if (key === 'mode') return p.mode
+  if (key === 'phone') return (p.phoneNumber ?? '').trim().toLowerCase()
+  if (key === 'email') return (p.email ?? '').trim().toLowerCase()
+  return (p.address ?? '').trim().toLowerCase()
+}
+
+const sortedParticipants = computed(() => {
+  if (!sortKey.value) return filteredParticipants.value
+  const key = sortKey.value
+  const dir = sortAsc.value ? 1 : -1
+  return [...filteredParticipants.value].sort((a, b) => {
+    const av = sortValue(a, key)
+    const bv = sortValue(b, key)
+    if (!av && !bv) return 0
+    if (!av) return 1
+    if (!bv) return -1
+    return dir * av.localeCompare(bv)
+  })
+})
 
 function resetFilters() {
   modeFilter.value = ''
@@ -253,11 +305,22 @@ function goSendMessage(token: string) {
         <table class="participant-table__table">
         <thead>
           <tr>
-            <th>{{ $t('eventPage.participants.table.name') }}</th>
-            <th>{{ $t('eventPage.participants.table.mode') }}</th>
-            <th>{{ $t('eventPage.participants.table.phone') }}</th>
-            <th>{{ $t('eventPage.participants.table.email') }}</th>
-            <th>{{ $t('eventPage.participants.table.address') }}</th>
+            <th class="participant-table__th--sortable" role="button" tabindex="0" :aria-sort="sortKey === 'name' ? (sortAsc ? 'ascending' : 'descending') : 'none'" @click="toggleSort('name')" @keyup.enter="toggleSort('name')">
+              {{ $t('eventPage.participants.table.name') }} <span class="participant-table__sort-icon" :class="{ 'participant-table__sort-icon--active': sortKey === 'name' }">{{ sortIndicator('name') }}</span>
+            </th>
+            <th class="participant-table__th--sortable" role="button" tabindex="0" :aria-sort="sortKey === 'mode' ? (sortAsc ? 'ascending' : 'descending') : 'none'" @click="toggleSort('mode')" @keyup.enter="toggleSort('mode')">
+              {{ $t('eventPage.participants.table.mode') }} <span class="participant-table__sort-icon" :class="{ 'participant-table__sort-icon--active': sortKey === 'mode' }">{{ sortIndicator('mode') }}</span>
+            </th>
+            <th class="participant-table__th--sortable" role="button" tabindex="0" :aria-sort="sortKey === 'phone' ? (sortAsc ? 'ascending' : 'descending') : 'none'" @click="toggleSort('phone')" @keyup.enter="toggleSort('phone')">
+              {{ $t('eventPage.participants.table.phone') }} <span class="participant-table__sort-icon" :class="{ 'participant-table__sort-icon--active': sortKey === 'phone' }">{{ sortIndicator('phone') }}</span>
+            </th>
+            <th class="participant-table__th--sortable" role="button" tabindex="0" :aria-sort="sortKey === 'email' ? (sortAsc ? 'ascending' : 'descending') : 'none'" @click="toggleSort('email')" @keyup.enter="toggleSort('email')">
+              {{ $t('eventPage.participants.table.email') }} <span class="participant-table__sort-icon" :class="{ 'participant-table__sort-icon--active': sortKey === 'email' }">{{ sortIndicator('email') }}</span>
+            </th>
+            <th class="participant-table__th--sortable" role="button" tabindex="0" :aria-sort="sortKey === 'address' ? (sortAsc ? 'ascending' : 'descending') : 'none'" @click="toggleSort('address')" @keyup.enter="toggleSort('address')">
+              {{ $t('eventPage.participants.table.address') }} <span class="participant-table__sort-icon" :class="{ 'participant-table__sort-icon--active': sortKey === 'address' }">{{ sortIndicator('address') }}</span>
+            </th>
+            <th v-if="admin">{{ $t('editEvent.participants.actions') }}</th>
           </tr>
           <tr class="participant-table__filter-row">
             <td><input v-model="colFilters.name" type="text" class="participant-table__col-filter" :placeholder="$t('eventPage.participants.filterPlaceholder')" :aria-label="$t('eventPage.participants.table.name')" /></td>
@@ -272,10 +335,11 @@ function goSendMessage(token: string) {
             <td><input v-model="colFilters.phone" type="text" class="participant-table__col-filter" :placeholder="$t('eventPage.participants.filterPlaceholder')" :aria-label="$t('eventPage.participants.table.phone')" /></td>
             <td><input v-model="colFilters.email" type="text" class="participant-table__col-filter" :placeholder="$t('eventPage.participants.filterPlaceholder')" :aria-label="$t('eventPage.participants.table.email')" /></td>
             <td><input v-model="colFilters.address" type="text" class="participant-table__col-filter" :placeholder="$t('eventPage.participants.filterPlaceholder')" :aria-label="$t('eventPage.participants.table.address')" /></td>
+            <td v-if="admin"></td>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(p, idx) in filteredParticipants" :key="idx">
+          <tr v-for="(p, idx) in sortedParticipants" :key="idx">
           <td class="participant-table__name">
             <a href="#" @click.prevent="colFilters.name = `${p.firstName} ${p.lastName}`">{{ p.firstName }} {{ p.lastName }}</a>
             <span v-if="p.comments" class="participant-table__desc-wrap">
@@ -328,6 +392,26 @@ function goSendMessage(token: string) {
               <i v-if="copiedIdx === idx" class="fa-solid fa-check participant-table__addr-copied" aria-hidden="true"></i>
             </div>
             <span v-else class="participant-table__none">—</span>
+          </td>
+          <td v-if="admin" class="participant-table__actions">
+            <button
+              class="participant-table__action-btn participant-table__action-btn--edit"
+              type="button"
+              :title="$t('editEvent.participants.edit')"
+              :aria-label="$t('editEvent.participants.edit')"
+              @click="emit('edit', p)"
+            >
+              <i class="fa-solid fa-pen" aria-hidden="true"></i>
+            </button>
+            <button
+              class="participant-table__action-btn participant-table__action-btn--delete"
+              type="button"
+              :title="$t('editEvent.participants.delete')"
+              :aria-label="$t('editEvent.participants.delete')"
+              @click="emit('remove', p)"
+            >
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </button>
           </td>
         </tr>
       </tbody>
@@ -492,6 +576,29 @@ function goSendMessage(token: string) {
   border-bottom: 2px solid var(--color-input-border);
 }
 
+.participant-table__th--sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.participant-table__th--sortable:hover {
+  color: var(--color-primary-green);
+}
+
+.participant-table__sort-icon {
+  display: inline-block;
+  font-size: 0.65rem;
+  opacity: 0.35;
+  transition: opacity 0.2s ease;
+}
+
+.participant-table__sort-icon--active {
+  opacity: 1;
+  color: var(--color-primary-green);
+}
+
 .participant-table__table td {
   padding: 0.625rem 0.75rem;
   border-bottom: 1px solid var(--color-input-border);
@@ -597,6 +704,31 @@ function goSendMessage(token: string) {
 
 .participant-table__none {
   color: var(--color-text-medium);
+}
+
+.participant-table__actions {
+  white-space: nowrap;
+}
+
+.participant-table__action-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.3rem 0.45rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  color: var(--color-text-medium);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.participant-table__action-btn--edit:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-primary-green);
+}
+
+.participant-table__action-btn--delete:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-primary-orange);
 }
 
 .participant-table__email-btn {

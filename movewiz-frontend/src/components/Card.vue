@@ -58,8 +58,8 @@ defineExpose({ collapse: () => setExpanded(false), expand: () => setExpanded(tru
 
 <template>
   <div class="card" :class="variantClass">
-    <h2 v-if="title" class="card__title" :class="{ 'card__title--clickable': collapsible }" @click="collapsible && toggle()">
-      <span>{{ title }}</span>
+    <h2 v-if="title || $slots.title" class="card__title" :class="{ 'card__title--clickable': collapsible }" @click="collapsible && toggle()">
+      <slot name="title"><span>{{ title }}</span></slot>
       <span v-if="collapsible" class="card__toggle-icon" :class="{ 'card__toggle-icon--expanded': isExpanded }">▼</span>
     </h2>
     <div v-if="isExpanded" ref="contentRef" class="card__content" :style="collapsible ? { maxHeight: contentHeight, overflow: 'hidden' } : {}">

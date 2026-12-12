@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router.ts'
 import { api } from '../api'
 import Card from '../components/Card.vue'
 import Map from '../components/Map.vue'
-import RegisterParticipant from '../components/RegisterParticipant.vue'
 import FormLayout from '../components/FormLayout.vue'
 import ParticipantTable from '../components/ParticipantTable.vue'
 
@@ -36,6 +35,7 @@ interface ParticipantData {
   contactToken?: string
   address?: string
   comments?: string
+  registrationDate?: string
 }
 
 const props = defineProps<{
@@ -50,7 +50,6 @@ const isLoading = ref(false)
 const participants = ref<ParticipantData[]>([])
 const filteredParticipants = ref<ParticipantData[]>([])
 const searchText = ref('')
-const registerCardRef = ref<InstanceType<typeof Card> | null>(null)
 const mapScrollRef = ref<HTMLDivElement | null>(null)
 
 const participantMarkers = computed(() => {
@@ -166,10 +165,14 @@ async function fetchParticipants(seq: number) {
     const data = await res.json()
     if (seq !== loadSeq) return
     if (res.ok && Array.isArray(data)) {
+      // Newest registrations first; entries without a date keep their
+      // relative order at the end.
+      const sorted = [...data].sort((a: ParticipantData, b: ParticipantData) =>
+        (b.registrationDate || '').localeCompare(a.registrationDate || ''))
       // p.address is stored by the frontend at registration time — no
       // geocoding on the read path, the list renders instantly.
-      participants.value = data
-      filteredParticipants.value = data
+      participants.value = sorted
+      filteredParticipants.value = sorted
     }
   } catch (err) {
     console.error('Failed to fetch participants:', err)
@@ -180,13 +183,10 @@ function onFiltered(p: ParticipantData[]) {
   filteredParticipants.value = p
 }
 
-// OK on the registration success popup: collapse the registration card and
-// bring the map (now including the new marker) into view.
-function onRegisterConfirmed() {
-  registerCardRef.value?.collapse()
-  nextTick(() => {
-    mapScrollRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  })
+// The registration form lives on its own page; the event token lets it
+// come back here after a successful registration.
+function goRegister() {
+  router.push({ path: '/register-participant', query: { token: tokenValue.value } })
 }
 
 function formatDate(dateStr: string): string {
@@ -253,19 +253,16 @@ function formatDate(dateStr: string): string {
           <button v-if="searchText" @click="searchText = ''" class="event-page__clear">{{ $t('common.clear') }}</button>
         </Card>
 
-        <Card v-if="!isErrored && eventData" collapsible default-expanded :title="$t('eventPage.participants.title')" variant="borderless">
+        <Card v-if="!isErrored && eventData" collapsible default-expanded :title="$t('eventPage.participants.title') + ' (' + participants.length + ')'" variant="borderless">
           <ParticipantTable :name-filter="searchText" :participants="participants" @filtered="onFiltered" />
         </Card>
       </FormLayout>
 
-      <Card v-if="!isErrored" ref="registerCardRef" collapsible :default-expanded="false" :title="$t('registerParticipant.toggle')">
-        <RegisterParticipant
-          v-if="!isErrored && eventData"
-          :token="tokenValue"
-          @registered="fetchParticipants(loadSeq)"
-          @confirmed="onRegisterConfirmed"
-        />
-      </Card>
+      <div v-if="!isErrored" class="event-page__register">
+        <button class="btn-accent event-page__register-btn" type="button" @click="goRegister()">
+          {{ $t('registerParticipant.toggle') }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -372,6 +369,12 @@ function formatDate(dateStr: string): string {
 
 .event-page__clear:hover {
   background: var(--color-text-dark);
+}
+
+.event-page__register {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
 }
 
 </style>
