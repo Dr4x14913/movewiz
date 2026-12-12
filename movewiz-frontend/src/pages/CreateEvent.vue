@@ -210,6 +210,9 @@ function goHome() {
         <span class="create-event__summary-label">{{ $t('createEvent.details.comments') }}</span>
         <span>{{ comments }}</span>
       </div>
+      <div class="create-event__summary-item">
+        <span>{{ organizerNotify ? $t('createEvent.confirm.notifyYes') : $t('createEvent.confirm.notifyNo') }}</span>
+      </div>
     </div>
     <template #actions>
       <button class="btn-secondary" type="button" @click="showConfirm = false">{{ $t('createEvent.confirm.cancel') }}</button>

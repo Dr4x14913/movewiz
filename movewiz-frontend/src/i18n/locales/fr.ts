@@ -37,6 +37,8 @@ export default {
       title: 'Confirmer la création de l\'événement',
       cancel: 'Annuler',
       validate: 'Valider',
+      notifyYes: 'Vous désirez recevoir un courriel à chaque nouvelle inscription d\'un participant.',
+      notifyNo: 'Vous ne désirez pas recevoir un courriel à chaque nouvelle inscription d\'un participant.',
     },
     contact: {
       title: 'Vos coordonnées',

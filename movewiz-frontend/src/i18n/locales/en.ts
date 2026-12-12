@@ -37,6 +37,8 @@ export default {
       title: 'Confirm Event Creation',
       cancel: 'Cancel',
       validate: 'Confirm',
+      notifyYes: 'You want to receive an email every time a new participant registers.',
+      notifyNo: 'You do not want to receive an email every time a new participant registers.',
     },
     contact: {
       title: 'Your contact information',
