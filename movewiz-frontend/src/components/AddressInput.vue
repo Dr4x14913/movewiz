@@ -101,7 +101,7 @@ defineExpose({ closeSuggestions })
         @click.stop
         :required="props.required"
         :placeholder="placeholder"
-        style="min-width: 80%"
+        class="address-input__field"
       />
       <div v-if="searchLoading" class="address-input__spinner">
         <Spinner :size="16" />
@@ -140,6 +140,11 @@ defineExpose({ closeSuggestions })
 
 .address-input__wrapper {
   position: relative;
+}
+
+.address-input__field {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .address-input__spinner {

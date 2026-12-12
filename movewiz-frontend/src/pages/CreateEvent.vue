@@ -25,6 +25,7 @@ const address = ref('')
 const lat = ref(46.603354)
 const long_ = ref(1.888334)
 const comments = ref('')
+const organizerNotify = ref(true)
 const turnstileSiteKey: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
 const turnstileWidget = ref<InstanceType<typeof Turnstile> | null>(null)
 const turnstileToken = ref('')
@@ -53,6 +54,7 @@ function resetForm() {
   event_name.value = ''
   address.value = ''
   comments.value = ''
+  organizerNotify.value = true
   lat.value = 46.603354
   long_.value = 1.888334
   locationPickerRef.value?.resetLocation()
@@ -115,6 +117,7 @@ async function createEvent() {
         longitude: long_.value,
         datePicker: date.value,
         comments: comments.value,
+        organizerNotify: organizerNotify.value,
         turnstileToken: turnstileToken.value || turnstileWidget.value?.getResponse() || '',
         eventName: event_name.value,
         language: locale.value,
@@ -227,24 +230,36 @@ function goHome() {
             <input id="date" type="date" v-model="date" required />
           </div>
 
-          <div class="form__field">
-            <label for="first-name">{{ $t('createEvent.contact.firstName') }}</label>
-            <input id="first-name" type="text" v-model="first_name" />
-          </div>
-
-          <div class="form__field">
-            <label for="last-name">{{ $t('createEvent.contact.lastName') }}</label>
-            <input id="last-name" type="text" v-model="last_name" />
+          <div class="form__field form__field--full create-event__names">
+            <div class="create-event__names-grid">
+              <div class="form__field">
+                <label for="first-name">{{ $t('createEvent.contact.firstName') }}</label>
+                <input id="first-name" type="text" v-model="first_name" />
+              </div>
+              <div class="form__field">
+                <label for="last-name">{{ $t('createEvent.contact.lastName') }}</label>
+                <input id="last-name" type="text" v-model="last_name" />
+              </div>
+            </div>
+            <span class="form__hint">{{ $t('createEvent.contact.nameHint') }}</span>
           </div>
 
           <div class="form__field">
             <label for="email">{{ $t('createEvent.contact.email') }}</label>
+            <span class="form__hint">{{ $t('createEvent.contact.emailHint') }}</span>
             <input id="email" type="email" v-model="email"/>
           </div>
 
           <div class="form__field">
             <label for="comments">{{ $t('createEvent.details.comments') }}</label>
             <textarea id="comments" v-model="comments" rows="4" :placeholder="$t('createEvent.details.commentsPlaceholder')"></textarea>
+          </div>
+
+          <div class="form__checkboxes">
+            <label class="form__checkbox">
+              <input id="organizer-notify" type="checkbox" v-model="organizerNotify" />
+              {{ $t('createEvent.details.organizerNotify') }}
+            </label>
           </div>
 
           <div v-if="turnstileSiteKey" class="form__field form__field--full">
@@ -279,6 +294,19 @@ function goHome() {
 
 <style scoped>
 /* row/field/label styles live in assets/main.css (.form__row, .form__field) */
+
+/* First name and last name share a row with a single hint below both */
+.create-event__names-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .create-event__names-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .create-event h1 {
   color: var(--color-primary-green);
   margin-bottom: 0.25rem;

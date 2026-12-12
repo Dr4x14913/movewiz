@@ -43,6 +43,15 @@ def ensure_schema():
                     'ALTER TABLE events ADD COLUMN active TINYINT(1) '
                     'NOT NULL DEFAULT 1'
                 ))
+        if 'organizerNotify' not in columns:
+            logger.info('Adding events.organizerNotify column (one-time schema upgrade)')
+            with db.engine.begin() as conn:
+                conn.execute(text(
+                    # Existing events keep the historical behavior: the
+                    # organizer was always notified of new registrations.
+                    'ALTER TABLE events ADD COLUMN organizerNotify TINYINT(1) '
+                    'NOT NULL DEFAULT 1'
+                ))
 
     for table, column_specs in AUDIT_COLUMNS.items():
         if table not in tables:

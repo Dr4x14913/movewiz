@@ -43,12 +43,15 @@ export default {
       firstName: 'First Name',
       lastName: 'Last Name',
       email: 'Email',
+      nameHint: 'optional, but used to personalize emails',
+      emailHint: 'optional, but recommended to receive links and alerts',
     },
     details: {
       eventName: 'Event Name',
       date: 'Date',
       comments: 'Details',
       commentsPlaceholder: 'Tell the world what is this event about...',
+      organizerNotify: 'Notify me when a new participant registers.',
     },
     verification: {
       title: 'Verification',

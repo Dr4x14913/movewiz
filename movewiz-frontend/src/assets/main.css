@@ -156,6 +156,13 @@ label {
   margin-bottom: 0;
 }
 
+.form__hint {
+  font-size: 0.8rem;
+  color: var(--color-text-medium);
+  margin-top: 0.15rem;
+  margin-bottom: 0.3rem;
+}
+
 /* A field that must span both columns (e.g. the Turnstile widget) */
 .form__field--full {
   grid-column: 1 / -1;

@@ -17,6 +17,7 @@ class Event(db.Model):
     editToken  = db.Column(db.String(255), nullable=False, index=True)
     comments   = db.Column(db.Text, nullable=True)
     active     = db.Column(db.Boolean, nullable=False, default=True)
+    organizerNotify = db.Column(db.Boolean, nullable=False, default=True)
     createdAt  = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp())
     updatedAt  = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
 

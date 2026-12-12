@@ -172,6 +172,10 @@ def create_event():
               type: number
             comments:
               type: string
+            organizerNotify:
+              type: boolean
+              default: true
+              description: Email the organizer when a new participant registers
             turnstileToken:
               type: string
               description: Cloudflare Turnstile response token
@@ -209,6 +213,7 @@ def create_event():
     event_name = data.get('eventName')
     address = data.get('address')
     comments = data.get('comments')
+    organizer_notify = bool(data.get('organizerNotify', True))
     latitude = _validate_coord(data.get('latitude'), -90, 90)
     longitude = _validate_coord(data.get('longitude'), -180, 180)
     if latitude is None or longitude is None:
@@ -233,6 +238,7 @@ def create_event():
         readToken=read_token,
         editToken=edit_token,
         comments=comments,
+        organizerNotify=organizer_notify,
     )
     db.session.add(event)
     db.session.commit()
@@ -613,9 +619,11 @@ def register_participant():
     url = _frontend_url('/event', token)
     notify_strings = strings(lang, 'new_participant')
 
+    # The organizer is only included in registration notifications when they
+    # opted in via the "organizerNotify" checkbox at event creation.
     notify_all(
         event.id,
-        event.email,
+        event.email if event.organizerNotify else None,
         subject(lang, 'newParticipant'),
         {
             't': notify_strings,
