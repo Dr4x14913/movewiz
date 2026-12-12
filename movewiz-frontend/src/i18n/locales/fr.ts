@@ -6,15 +6,15 @@ export default {
   },
   hero: {
     title: 'MoveWiz',
-    tagline: 'Movewiz, le covoiturage événementiel en 3 clics !',
-    description: 'Finie la réunion, la formation et les fêtes entre amis où des participants se retrouvant sur le lieu de l\'événement se disent "Si j\'avais su que tu venais, on aurait pu venir ensemble !".',
+    tagline: 'Le covoiturage événementiel en 3 clics !',
+    description: 'Finie la réunion, la formation et les fêtes entre amis où des participants se retrouvant sur le lieu de l\'événement se disent :',
+    quote: 'Si j\'avais su que tu venais, on aurait pu venir ensemble !',
     getStarted: 'Commencer',
   },
   features: {
     create: {
-      title: 'Organiser un covoiturage',
-      desc: 'Créez le covoiturage de votre événement (mariage, anniversaire, formation, réunion…) et invitez les participants à partager leurs voitures.',
-      btn: 'Créer maintenant',
+      btn: 'Créer un covoiturage\npour votre événement',
+      free: 'Gratuit et sans inscription',
     },
   },
   createEvent: {

@@ -6,15 +6,15 @@ export default {
   },
   hero: {
     title: 'MoveWiz',
-    tagline: 'Movewiz, event carpooling in 3 clicks!',
-    description: 'No more wondering "If only I knew you were coming, we could have carooled together!" at events, parties, and gatherings.',
+    tagline: 'Event carpooling in 3 clicks!',
+    description: 'No more missed rides at events, parties, and gatherings.',
+    quote: 'If only I knew you were coming, we could have carooled together!',
     getStarted: 'Get Started',
   },
   features: {
     create: {
-      title: 'Organize Carpooling',
-      desc: 'Create a carpool for your event (wedding, birthday, training, meeting…) and invite participants to share rides.',
-      btn: 'Create Now',
+      btn: 'Create carpooling\nfor your event',
+      free: 'Free, no signup required',
     },
   },
   createEvent: {
