@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { api } from '../api'
 import Card from '../components/Card.vue'
-import CardRow from '../components/CardRow.vue'
-import LocationPicker from '../components/LocationPicker.vue'
 import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
-import DateInput from '../components/DateInput.vue'
+import EventForm, { type EventFormValues } from '../components/EventForm.vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -16,7 +14,7 @@ enum FormResponse {
   None,
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const props = defineProps<{
   token?: string
@@ -31,20 +29,10 @@ const showDeleteConfirm = ref(false)
 const isDeleting = ref(false)
 const deleted = ref(false)
 
-const picker = ref<{
-  getLocation: () => { address: string; lat: number; lng: number }
-  setAddress: (address: string, lat: number, lng: number) => void
-} | null>(null)
-const first_name = ref('')
-const last_name = ref('')
-const email = ref('')
-const event_name = ref('')
-const date = ref('')
-const address = ref('')
-const lat = ref(0)
-const long_ = ref(0)
-const comments = ref('')
+const eventFormRef = ref<InstanceType<typeof EventForm> | null>(null)
 const readUrl = ref('')
+
+const initialValues = ref<EventFormValues | undefined>(undefined)
 
 let loadSeq = 0
 
@@ -80,19 +68,21 @@ async function fetchEvent() {
       return
     }
     const event = data.event
-    first_name.value = event.firstName
-    last_name.value = event.lastName
-    email.value = event.email
-    event_name.value = event.eventName
-    date.value = event.datePicker
-    address.value = event.address
-    lat.value = event.latitude
-    long_.value = event.longitude
-    comments.value = event.comments || ''
     readUrl.value = event.readUrl || ''
     isLoading.value = false
-    await nextTick()
-    picker.value?.setAddress(address.value, lat.value, long_.value)
+    initialValues.value = {
+      eventName: event.eventName,
+      date: event.datePicker,
+      firstName: event.firstName,
+      lastName: event.lastName,
+      email: event.email ?? '',
+      comments: event.comments || '',
+      address: event.address,
+      lat: event.latitude,
+      lng: event.longitude,
+      organizerNotify: event.organizerNotify ?? true,
+      turnstileToken: '',
+    }
   } catch (err) {
     console.error(err)
     isErrored.value = true
@@ -100,19 +90,11 @@ async function fetchEvent() {
   }
 }
 
-function onLocationSelected(data: { address: string; lat: number; lng: number }) {
-  address.value = data.address
-  lat.value = data.lat
-  long_.value = data.lng
-}
-
 async function submitForm() {
   isSubmitting.value = true
   try {
-    // The address sent to the backend is the text currently in the address
-    // field (the user may have edited it after the reverse geocode).
-    const pickerLocation = picker.value?.getLocation()
-    const effectiveAddress = pickerLocation ? pickerLocation.address : address.value
+    const values = eventFormRef.value?.getValues()
+    if (!values) return
     const response = await api('/api/editEvent', {
       method: 'POST',
       headers: {
@@ -120,15 +102,17 @@ async function submitForm() {
       },
       body: JSON.stringify({
         editToken: props.token,
-        firstName: first_name.value,
-        lastName: last_name.value,
-        email: email.value,
-        eventName: event_name.value,
-        datePicker: date.value,
-        address: effectiveAddress,
-        latitude: lat.value,
-        longitude: long_.value,
-        comments: comments.value,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        email: values.email,
+        eventName: values.eventName,
+        datePicker: values.date,
+        address: values.address,
+        latitude: values.lat,
+        longitude: values.lng,
+        comments: values.comments,
+        organizerNotify: values.organizerNotify,
+        language: locale.value,
       }),
     })
 
@@ -147,6 +131,11 @@ async function submitForm() {
   } finally {
     isSubmitting.value = false
   }
+}
+
+function cancelEdits() {
+  // Reloading refetches the event from the API, discarding unsaved changes.
+  window.location.reload()
 }
 
 function onPopupClose() {
@@ -248,62 +237,16 @@ function goToEvent() {
 
     <template v-else-if="!deleted">
     <FormLayout :submitting="isSubmitting" :submit-label="t('editEvent.submit')" @submit="submitForm">
-      <CardRow>
-        <Card variant="borderless">
-          <div class="form__row">
-            <div class="form__field">
-              <label for="event-name">{{ $t('createEvent.details.eventName') }} <span class="edit-event__required">*</span></label>
-              <input id="event-name" type="text" v-model="event_name" required />
-            </div>
-
-            <div class="form__field">
-              <label for="date">{{ $t('createEvent.details.date') }} <span class="edit-event__required">*</span></label>
-              <DateInput id="date" v-model="date" required />
-            </div>
-
-            <div class="form__field">
-              <label for="first-name">{{ $t('createEvent.contact.firstName') }}</label>
-              <input id="first-name" type="text" v-model="first_name" />
-            </div>
-
-            <div class="form__field">
-              <label for="last-name">{{ $t('createEvent.contact.lastName') }}</label>
-              <input id="last-name" type="text" v-model="last_name" />
-            </div>
-
-            <div class="form__field">
-              <label for="email">{{ $t('createEvent.contact.email') }}</label>
-              <input id="email" type="email" v-model="email" />
-            </div>
-
-            <div class="form__field">
-              <label for="comments">{{ $t('createEvent.details.comments') }}</label>
-              <textarea id="comments" v-model="comments" rows="4" :placeholder="$t('createEvent.details.commentsPlaceholder')"></textarea>
-            </div>
-          </div>
-        </Card>
-
-        <Card variant="borderless">
-          <LocationPicker
-            ref="picker"
-            :label="t('common.address.label')"
-            :placeholder="t('common.address.placeholder')"
-            :required="true"
-            :height="'350px'"
-            @location-selected="onLocationSelected"
-          />
-
-          <input type="hidden" name="lat" :value="lat" />
-          <input type="hidden" name="long" :value="long_" />
-        </Card>
-
-      </CardRow>
+      <EventForm ref="eventFormRef" :initial="initialValues" />
     </FormLayout>
 
-    <div class="edit-event__delete">
+    <div class="edit-event__actions">
       <button class="btn-accent edit-event__delete-btn" type="button" @click="showDeleteConfirm = true">
         <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
         {{ $t('editEvent.delete') }}
+      </button>
+      <button class="btn-secondary edit-event__cancel-btn" type="button" @click="cancelEdits">
+        {{ $t('editEvent.cancel') }}
       </button>
     </div>
     </template>
@@ -316,15 +259,7 @@ function goToEvent() {
   margin-bottom: 0.25rem;
 }
 
-.edit-event__required {
-  color: #e53935;
-}
-
 /* row/field styles live in assets/main.css (.form__row, .form__field) */
-.edit-event :deep(.address-input label)::after {
-  content: ' *';
-  color: #e53935;
-}
 
 .edit-event__loading {
   text-align: center;
@@ -340,9 +275,10 @@ function goToEvent() {
   margin-top: 1rem;
 }
 
-.edit-event__delete {
+.edit-event__actions {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
   margin-top: 1.5rem;
 }
 
@@ -350,7 +286,8 @@ function goToEvent() {
   border-width: 2px;
 }
 
-.edit-event__delete-btn:disabled {
+.edit-event__delete-btn:disabled,
+.edit-event__cancel-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
