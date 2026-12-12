@@ -2,7 +2,7 @@ export default {
   nav: {
     home: 'Home',
     about: 'About',
-    createEvent: 'Create an event',
+    createEvent: 'Create a carpool',
   },
   hero: {
     title: 'MoveWiz',
@@ -19,7 +19,7 @@ export default {
     },
   },
   createEvent: {
-    title: 'Create an Event',
+    title: 'Create a carpool for your event',
     popup: {
       successTitle: 'Event created successfully!',
       readLink: 'View event',
@@ -56,7 +56,7 @@ export default {
     verification: {
       title: 'Verification',
     },
-    submit: 'Create Event',
+    submit: 'Create your carpool',
     required: '* Required fields',
   },
   eventPage: {

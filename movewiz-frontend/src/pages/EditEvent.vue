@@ -6,6 +6,7 @@ import CardRow from '../components/CardRow.vue'
 import LocationPicker from '../components/LocationPicker.vue'
 import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
+import DateInput from '../components/DateInput.vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -257,7 +258,7 @@ function goToEvent() {
 
             <div class="form__field">
               <label for="date">{{ $t('createEvent.details.date') }} <span class="edit-event__required">*</span></label>
-              <input id="date" type="date" v-model="date" required />
+              <DateInput id="date" v-model="date" required />
             </div>
 
             <div class="form__field">

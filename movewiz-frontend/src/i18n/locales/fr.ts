@@ -2,7 +2,7 @@ export default {
   nav: {
     home: 'Accueil',
     about: 'À propos',
-    createEvent: 'Créer un événement',
+    createEvent: 'Créer un covoiturage',
   },
   hero: {
     title: 'MoveWiz',
@@ -19,7 +19,7 @@ export default {
     },
   },
   createEvent: {
-    title: 'Créer un événement',
+    title: 'Créer un covoiturage pour votre événement',
     popup: {
       successTitle: 'Événement créé avec succès !',
       readLink: 'Voir l\'événement',
@@ -56,7 +56,7 @@ export default {
     verification: {
       title: 'Vérification',
     },
-    submit: 'Créer l\'événement',
+    submit: 'Créer votre covoiturage',
     required: '* Champs obligatoires',
   },
   eventPage: {

@@ -7,6 +7,7 @@ import LocationPicker from '../components/LocationPicker.vue'
 import Turnstile from '../components/Turnstile.vue'
 import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
+import DateInput from '../components/DateInput.vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -20,7 +21,10 @@ const first_name = ref('')
 const last_name = ref('')
 const email = ref('')
 const event_name = ref('')
-const date = ref(new Date().toISOString().split('T')[0])
+const today = new Date()
+const date = ref(
+  `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+)
 const address = ref('')
 const lat = ref(46.603354)
 const long_ = ref(1.888334)
@@ -227,7 +231,7 @@ function goHome() {
 
           <div class="form__field">
             <label for="date">{{ $t('createEvent.details.date') }} <span class="form__required">*</span></label>
-            <input id="date" type="date" v-model="date" required />
+            <DateInput id="date" v-model="date" required />
           </div>
 
           <div class="form__field form__field--full create-event__names">
