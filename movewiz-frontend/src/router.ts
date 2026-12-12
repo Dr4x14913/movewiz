@@ -14,7 +14,7 @@ const routes = [
   { path: '/edit', component: EditEvent, props: route => ({ token: route.query.token }) },
   { path: '/edit-participant', component: EditParticipant, props: route => ({ token: route.query.token }) },
   { path: '/register-participant', component: RegisterParticipantPage, props: route => ({ token: route.query.token }) },
-  { path: '/sendMessage', component: SendMessage, props: route => ({ token: route.query.token }) },
+  { path: '/sendMessage', component: SendMessage, props: route => ({ token: route.query.token, name: route.query.name }) },
   { path: '/about', component: Home },
 ]
 

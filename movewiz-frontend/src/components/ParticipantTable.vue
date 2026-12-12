@@ -285,8 +285,8 @@ watch(filteredParticipants, (newval) => {
 // are mapped onto the name column filter.
 watch(() => props.nameFilter, (newVal) => colFilters.value.name = newVal ?? '')
 
-function goSendMessage(token: string) {
-  router.push({ path: '/sendMessage', query: { token } })
+function goSendMessage(token: string, name: string) {
+  router.push({ path: '/sendMessage', query: { token, name } })
 }
 </script>
 
@@ -373,7 +373,7 @@ function goSendMessage(token: string) {
             <span v-else>
               <button
                 v-if="p.contactToken"
-                @click="goSendMessage(p.contactToken)"
+                @click="goSendMessage(p.contactToken, `${p.firstName} ${p.lastName}`)"
                 class="participant-table__email-btn"
                 :title="$t('sendMessage.hiddenEmailTooltip')"
                 type="button"

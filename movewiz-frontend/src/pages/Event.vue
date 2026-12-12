@@ -68,7 +68,8 @@ const participantMarkers = computed(() => {
       phone: p.phoneNumber,
       email: p.showEmail ? p.email : undefined,
       contactUrl: !p.showEmail && p.contactToken
-        ? window.location.origin + '/sendMessage?token=' + p.contactToken
+        ? window.location.origin + '/sendMessage?token=' + p.contactToken +
+          '&name=' + encodeURIComponent(`${p.firstName} ${p.lastName}`)
         : undefined,
       comments: p.comments,
     }))

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { api } from '../api'
 import Card from '../components/Card.vue'
 import Turnstile from '../components/Turnstile.vue'
@@ -19,6 +19,7 @@ const { t, locale } = useI18n()
 
 const props = defineProps<{
   token?: string
+  name?: string
 }>()
 
 const senderEmail = ref('')
@@ -30,7 +31,18 @@ const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
 const isSubmitting = ref(false)
 
+// The name rides along in the URL from the participants table / map popup;
+// direct links without it fall back to the generic title.
+const pageTitle = computed(() =>
+  props.name ? t('sendMessage.titleWithName', { name: props.name }) : t('sendMessage.title')
+)
+
 async function submitForm() {
+  if (!senderEmail.value.trim()) {
+    form_resp.value = FormResponse.Error
+    form_resp_msg.value = t('sendMessage.popup.emailRequired')
+    return
+  }
   isSubmitting.value = true
   try {
     const response = await api('/api/contactParticipant', {
@@ -91,19 +103,19 @@ function goBack() {
     </PopUp>
   </div>
   <div class="page send-message">
-    <h1>{{ $t('sendMessage.title') }}</h1>
+    <h1>{{ pageTitle }}</h1>
 
     <FormLayout :submitting="isSubmitting" @submit="submitForm">
       <CardRow>
         <Card variant="borderless"">
           <div class="form__row">
             <div class="form__field">
-              <label for="sender-email">{{ $t('sendMessage.senderEmail') }}</label>
+              <label for="sender-email">{{ $t('sendMessage.senderEmail') }} <span class="form__required">*</span></label>
               <input id="sender-email" type="email" v-model="senderEmail" required />
             </div>
 
             <div class="form__field">
-              <label for="message">{{ $t('sendMessage.message') }}</label>
+              <label for="message">{{ $t('sendMessage.message') }} <span class="form__required">*</span></label>
               <textarea id="message" v-model="message" rows="5" required :placeholder="$t('sendMessage.messagePlaceholder')"></textarea>
             </div>
 

@@ -183,6 +183,7 @@ export default {
   },
   sendMessage: {
     title: 'Envoyer un message',
+    titleWithName: 'Envoyer un message à {name}',
     subtitle: 'Envoyez un message à ce participant.',
     senderEmail: 'Votre e-mail',
     message: 'Message',
@@ -195,6 +196,7 @@ export default {
       successDesc: 'Votre message a été envoyé au participant.',
       errorTitle: 'Échec de l\'envoi',
       errorDefault: 'Une erreur est survenue. Veuillez réessayer.',
+      emailRequired: 'Veuillez saisir votre adresse e-mail.',
       tooManyRequests: 'Trop de messages envoyés. Veuillez patienter avant de réessayer.',
     },
   },
