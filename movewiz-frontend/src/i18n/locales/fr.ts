@@ -75,6 +75,7 @@ export default {
       desc: 'Cet événement est introuvable ou le token est invalide.',
     },
     goHome: 'Retour à l\'accueil',
+    goToEvent: 'Voir l\'événement',
     directions: 'Y aller',
     fields: {
       date: 'Date',
@@ -151,6 +152,11 @@ export default {
       errorDefault: 'Une erreur est survenue. Veuillez réessayer.',
     },
     submit: 'Enregistrer les modifications',
+    confirm: {
+      title: 'Confirmer les modifications du participant',
+      cancel: 'Annuler',
+      validate: 'Valider',
+    },
   },
   sendMessage: {
     title: 'Envoyer un message',

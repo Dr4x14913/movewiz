@@ -75,6 +75,7 @@ export default {
       desc: 'This event could not be found or the token is invalid.',
     },
     goHome: 'Go Home',
+    goToEvent: 'View Event',
     directions: 'Get directions',
     fields: {
       date: 'Date',
@@ -151,6 +152,11 @@ export default {
       errorDefault: 'An error occurred. Please try again.',
     },
     submit: 'Save Changes',
+    confirm: {
+      title: 'Confirm Participant Changes',
+      cancel: 'Cancel',
+      validate: 'Confirm',
+    },
   },
   sendMessage: {
     title: 'Send Message',

@@ -78,7 +78,7 @@ let additionalMarkersLayer: L.LayerGroup | null = null
 let legendControl: L.Control | null = null
 // Folded by default on mobile (same 600px breakpoint as the CSS media
 // queries); a manual toggle is kept across legend rebuilds.
-let legendCollapsed = window.matchMedia('(max-width: 600px)').matches
+let legendCollapsed = true
 
 // Custom icon for additional markers
 
@@ -209,6 +209,10 @@ function updateLegend() {
   if (!hasEvent && !hasParticipants) return
 
   const content = L.DomUtil.create('div', 'map-legend')
+  // Clicks and wheel events on the legend must not reach the map, otherwise
+  // interacting with the legend would move the address pin.
+  L.DomEvent.disableClickPropagation(content)
+  L.DomEvent.disableScrollPropagation(content)
   if (legendCollapsed) content.classList.add('map-legend--collapsed')
 
   const header = L.DomUtil.create('div', 'map-legend__header', content)

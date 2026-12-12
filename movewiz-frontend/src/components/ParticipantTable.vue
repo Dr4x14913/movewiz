@@ -293,7 +293,10 @@ function goSendMessage(token: string) {
             </span>
           </td>
           <td>
-            <span :class="['participant-table__badge', modeBadgeClass(p.mode)]">
+            <span
+              :class="['participant-table__badge', modeBadgeClass(p.mode)]"
+              :title="modeLabel(p.mode)"
+            >
               {{ modeLabel(p.mode) }}
             </span>
           </td>
@@ -563,10 +566,15 @@ function goSendMessage(token: string) {
 
 .participant-table__badge {
   display: inline-block;
+  max-width: 7.5rem;
   padding: 0.2rem 0.6rem;
   border-radius: 50px;
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 
 /* Same convention as the map (markers, legend, popup pill):

@@ -193,8 +193,8 @@ function onSuccessConfirm() {
           <div class="form__field">
             <label for="reg-mode">{{ $t('registerParticipant.details.mode') }} <span class="form__required">*</span></label>
             <select id="reg-mode" v-model="mode" required>
-              <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
               <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
+              <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
               <option value="both">{{ $t('registerParticipant.details.both') }}</option>
             </select>
           </div>

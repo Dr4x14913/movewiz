@@ -27,6 +27,7 @@ const isErrored = ref(false)
 const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
 const isSubmitting = ref(false)
+const showConfirm = ref(false)
 
 const picker = ref<{
   getLocation: () => { address: string; lat: number; lng: number }
@@ -43,6 +44,7 @@ const long_ = ref(0)
 const address = ref('')
 const notifyMe = ref(false)
 const hideEmail = ref(false)
+const eventToken = ref('')
 
 let loadSeq = 0
 
@@ -86,6 +88,7 @@ async function fetchParticipant() {
     long_.value = participant.longitude || 0
     notifyMe.value = participant.notifyMe || false
     hideEmail.value = !participant.showEmail
+    eventToken.value = data.eventReadToken || ''
     isLoading.value = false
     await nextTick()
     if (participant.latitude && participant.longitude) {
@@ -117,13 +120,29 @@ function onPhoneInput(event: Event) {
   phoneNumber.value = cleaned
 }
 
-async function submitForm() {
+// First step: show the confirmation popup. The API call itself only
+// happens on "Valider" (saveParticipant).
+function submitForm() {
+  showConfirm.value = true
+}
+
+function currentAddress(): string {
+  const pickerLocation = picker.value?.getLocation()
+  return pickerLocation ? pickerLocation.address : address.value
+}
+
+function modeLabel(mode: string): string {
+  if (mode === 'driver') return t('registerParticipant.details.driver')
+  if (mode === 'both') return t('registerParticipant.details.both')
+  return t('registerParticipant.details.passenger')
+}
+
+async function saveParticipant() {
   isSubmitting.value = true
   try {
     // The address sent to the backend is the text currently in the address
     // field (the user may have edited it after the reverse geocode).
-    const pickerLocation = picker.value?.getLocation()
-    const effectiveAddress = pickerLocation ? pickerLocation.address : address.value
+    const effectiveAddress = currentAddress()
     const response = await api('/api/editParticipant', {
       method: 'POST',
       headers: {
@@ -145,6 +164,7 @@ async function submitForm() {
     })
 
     if (!response.ok) {
+      showConfirm.value = false
       form_resp.value = FormResponse.Error
       try {
         const resp = await response.json()
@@ -153,6 +173,7 @@ async function submitForm() {
         form_resp_msg.value = t('editParticipant.popup.errorDefault')
       }
     } else {
+      showConfirm.value = false
       form_resp.value = FormResponse.Success
       form_resp_msg.value = t('editParticipant.popup.successDesc')
     }
@@ -168,15 +189,60 @@ function onPopupClose() {
 function goHome() {
   router.push('/')
 }
+
+function goToEvent() {
+  router.push({ path: '/event', query: { token: eventToken.value } })
+}
 </script>
 
 <template>
+  <div v-if="showConfirm">
+    <PopUp :title="t('editParticipant.confirm.title')" @close="showConfirm = false">
+      <div class="edit-participant-summary">
+        <div class="edit-participant-summary__item">
+          <span class="edit-participant-summary__label">{{ $t('eventPage.fields.contact') }}</span>
+          <span>{{ firstName }} {{ lastName }}</span>
+        </div>
+        <div class="edit-participant-summary__item">
+          <span class="edit-participant-summary__label">{{ $t('eventPage.fields.email') }}</span>
+          <span>{{ email }}</span>
+        </div>
+        <div class="edit-participant-summary__item">
+          <span class="edit-participant-summary__label">{{ $t('registerParticipant.details.mode') }}</span>
+          <span>{{ modeLabel(mode) }}</span>
+        </div>
+        <div class="edit-participant-summary__item">
+          <span class="edit-participant-summary__label">{{ $t('common.address.label') }}</span>
+          <span>{{ currentAddress() }}</span>
+        </div>
+        <div v-if="phoneNumber" class="edit-participant-summary__item">
+          <span class="edit-participant-summary__label">{{ $t('registerParticipant.details.phoneNumber') }}</span>
+          <span>{{ phoneNumber }}</span>
+        </div>
+        <div v-if="comments" class="edit-participant-summary__item">
+          <span class="edit-participant-summary__label">{{ $t('registerParticipant.details.comments') }}</span>
+          <span>{{ comments }}</span>
+        </div>
+        <div v-if="notifyMe" class="edit-participant-summary__item">
+          <span>{{ $t('registerParticipant.details.notifyMe') }}</span>
+        </div>
+        <div v-if="hideEmail" class="edit-participant-summary__item">
+          <span>{{ $t('registerParticipant.details.hideEmail') }}</span>
+        </div>
+      </div>
+      <template #actions>
+        <button class="btn-secondary" type="button" @click="showConfirm = false">{{ $t('editParticipant.confirm.cancel') }}</button>
+        <button class="btn-primary" type="button" :disabled="isSubmitting" @click="saveParticipant">{{ $t('editParticipant.confirm.validate') }}</button>
+      </template>
+    </PopUp>
+  </div>
   <div v-if="form_resp == FormResponse.Error">
     <PopUp :title="t('editParticipant.popup.errorTitle')" :message="form_resp_msg" type="error" @close="onPopupClose" />
   </div>
   <div v-if="form_resp == FormResponse.Success">
     <PopUp :title="t('editParticipant.popup.successTitle')" :message="form_resp_msg" type="success" @close="onPopupClose">
       <template #actions>
+        <button v-if="eventToken" class="btn-secondary" type="button" @click="goToEvent()">{{ $t('eventPage.goToEvent') }}</button>
         <button class="btn-primary" type="button" @click="goHome()">{{ $t('eventPage.goHome') }}</button>
       </template>
     </PopUp>
@@ -284,5 +350,33 @@ function goHome() {
 
 .edit-participant__btn {
   margin-top: 1rem;
+}
+
+.edit-participant-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.edit-participant-summary__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.edit-participant-summary__label {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-medium);
+}
+
+.edit-participant-summary__item > span:last-child {
+  color: var(--color-text-dark);
+  font-size: 0.95rem;
+  word-break: break-word;
 }
 </style>

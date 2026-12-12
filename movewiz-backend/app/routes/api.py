@@ -793,6 +793,9 @@ def get_participant():
           properties:
             participant:
               type: object
+            eventReadToken:
+              type: string
+              description: Public read token of the event the participant belongs to
       400:
         description: Token missing
       404:
@@ -810,7 +813,7 @@ def get_participant():
     data = participant.to_dict(force_show_email=True)
     data.pop('editToken', None)
     data.pop('contactToken', None)
-    return jsonify({'participant': data})
+    return jsonify({'participant': data, 'eventReadToken': participant.get_event().readToken})
 
 
 @api_bp.route('/api/getParticipants', methods=['GET'])
