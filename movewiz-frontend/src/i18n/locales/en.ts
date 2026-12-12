@@ -9,6 +9,7 @@ export default {
     tagline: 'Event carpooling in 3 clicks!',
     description: 'No more missed rides at events, parties, and gatherings.',
     quote: 'If only I knew you were coming, we could have carooled together!',
+    privacy: 'Here we share your rides, not your data!',
     getStarted: 'Get Started',
   },
   features: {

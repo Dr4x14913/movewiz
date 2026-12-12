@@ -9,6 +9,7 @@ import { RouterLink } from 'vue-router'
     <div class="hero__brand">
       <h1 class="hero__title">{{ $t('hero.title') }}</h1>
       <span class="cta__badge hero__badge">{{ $t('features.create.free') }}</span>
+      <span class="cta__badge hero__badge hero__badge--left cta__badge--tilt-left">{{ $t('hero.privacy') }}</span>
     </div>
     <p class="hero__tagline">{{ $t('hero.tagline') }}</p>
     <p class="hero__description">{{ $t('hero.description') }}</p>
@@ -23,13 +24,13 @@ import { RouterLink } from 'vue-router'
 .hero {
   position: relative;
   overflow: hidden;
-  min-height: 82vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 5rem 2rem;
+  padding: 2.5rem 2rem;
+  margin-bottom: -2rem;
   background-color: var(--color-bg-cream);
 }
 
@@ -39,27 +40,23 @@ import { RouterLink } from 'vue-router'
 
 .hero__blob {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
   pointer-events: none;
 }
 
 .hero__blob--green {
-  width: 420px;
-  height: 420px;
-  background-color: var(--color-primary-green);
-  opacity: 0.25;
-  top: -140px;
-  left: -120px;
+  width: 560px;
+  height: 560px;
+  top: 0;
+  left: 0;
+  background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--color-primary-green) 22%, transparent) 0%, transparent 68%);
 }
 
 .hero__blob--orange {
-  width: 380px;
-  height: 380px;
-  background-color: var(--color-primary-orange);
-  opacity: 0.18;
-  bottom: -160px;
-  right: -110px;
+  width: 620px;
+  height: 620px;
+  top: 0;
+  right: 0;
+  background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--color-primary-orange) 26%, transparent) 0%, transparent 68%);
 }
 
 .hero__brand {
@@ -71,6 +68,11 @@ import { RouterLink } from 'vue-router'
   position: absolute;
   left: calc(100% + 0.75rem);
   top: 0.75rem;
+}
+
+.hero__badge--left {
+  left: auto;
+  right: calc(100% + 0.75rem);
 }
 
 .hero__title {
@@ -91,7 +93,7 @@ import { RouterLink } from 'vue-router'
   font-size: clamp(1.35rem, 3.2vw, 2rem);
   font-weight: 700;
   color: var(--color-primary-orange);
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
   animation: heroEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
@@ -112,7 +114,7 @@ import { RouterLink } from 'vue-router'
   font-style: italic;
   color: var(--color-text-dark);
   max-width: 620px;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
   animation: heroEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
 }
 
@@ -165,17 +167,31 @@ import { RouterLink } from 'vue-router'
   animation: badgeFloat 3s ease-in-out 1.2s infinite;
 }
 
+.cta__badge--tilt-left {
+  transform: rotate(-3deg);
+  color: var(--color-primary-orange);
+  background-color: color-mix(in srgb, var(--color-primary-orange) 22%, transparent);
+  animation-name: badgeFloatLeft;
+  animation-delay: 1.8s;
+}
+
+@keyframes badgeFloatLeft {
+  0%, 100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-3deg) translateY(-6px);
+  }
+}
+
 [data-theme="dark"] .cta__badge {
   color: var(--color-primary-green);
   background-color: color-mix(in srgb, var(--color-primary-green) 18%, transparent);
 }
 
-[data-theme="dark"] .hero__blob--green {
-  opacity: 0.16;
-}
-
-[data-theme="dark"] .hero__blob--orange {
-  opacity: 0.12;
+[data-theme="dark"] .cta__badge--tilt-left {
+  color: var(--color-primary-orange);
+  background-color: color-mix(in srgb, var(--color-primary-orange) 18%, transparent);
 }
 
 @keyframes heroEnter {
@@ -200,7 +216,6 @@ import { RouterLink } from 'vue-router'
 
 @media (max-width: 600px) {
   .hero {
-    min-height: 70vh;
     padding: 3rem 1.5rem;
   }
 
@@ -208,6 +223,8 @@ import { RouterLink } from 'vue-router'
     position: static;
     display: inline-block;
     margin-top: 0.5rem;
+    white-space: normal;
+    max-width: 85vw;
   }
 
   .hero__description {

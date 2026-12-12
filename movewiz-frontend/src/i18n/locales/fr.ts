@@ -9,6 +9,7 @@ export default {
     tagline: 'Le covoiturage événementiel en 3 clics !',
     description: 'Finie la réunion, la formation et les fêtes entre amis où des participants se retrouvant sur le lieu de l\'événement se disent :',
     quote: 'Si j\'avais su que tu venais, on aurait pu venir ensemble !',
+    privacy: 'Ici on partage tes trajets pas tes données\u00A0!',
     getStarted: 'Commencer',
   },
   features: {
