@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { router } from '../router'
+import { copyToClipboard } from '../clipboard'
 
 const { t } = useI18n()
 
@@ -103,45 +104,20 @@ function onViewportScrollOrResize() {
   closeAddrTooltip()
 }
 
-// Clicking an address copies it to the clipboard. The green check marks the
-// copied row briefly so the user gets feedback.
+// Clicking an address or a visible email copies it to the clipboard. The
+// green check marks the copied row briefly so the user gets feedback.
 const copiedIdx = ref<number | null>(null)
+const copiedField = ref<'email' | 'address' | null>(null)
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
-async function copyAddress(text: string, idx: number) {
+async function copyCell(text: string, idx: number, field: 'email' | 'address') {
   const ok = await copyToClipboard(text)
   if (!ok) return
   copiedIdx.value = idx
+  copiedField.value = field
   clearTimeout(copiedTimer)
-  copiedTimer = setTimeout(() => { copiedIdx.value = null }, 1500)
+  copiedTimer = setTimeout(() => { copiedIdx.value = null; copiedField.value = null }, 1500)
   closeAddrTooltip()
-}
-
-async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText && window.isSecureContext) {
-      await navigator.clipboard.writeText(text)
-      return true
-    }
-    throw new Error('Clipboard API unavailable')
-  } catch {
-    // Fallback for browsers / contexts without the async clipboard API
-    try {
-      const ta = document.createElement('textarea')
-      ta.value = text
-      ta.setAttribute('readonly', '')
-      ta.style.position = 'fixed'
-      ta.style.opacity = '0'
-      document.body.appendChild(ta)
-      ta.select()
-      ta.setSelectionRange(0, text.length)
-      const ok = document.execCommand('copy')
-      document.body.removeChild(ta)
-      return ok
-    } catch {
-      return false
-    }
-  }
 }
 
 // When this table sits side by side with the event details card (event
@@ -277,6 +253,7 @@ watch(filteredParticipants, (newval) => {
   descTooltip.value = null
   addrTooltip.value = null
   copiedIdx.value = null
+  copiedField.value = null
   clearTimeout(copiedTimer)
   emit('filtered', newval)
 }, { immediate: true })
@@ -369,7 +346,13 @@ function goSendMessage(token: string, name: string) {
             <span v-else class="participant-table__none">—</span>
           </td>
           <td class="participant-table__email">
-            <span v-if="p.showEmail && p.email">{{ p.email }}</span>
+            <span
+              v-if="p.showEmail && p.email"
+              class="participant-table__email-text"
+              @mouseenter="openAddrTooltip($event, $t('common.clickToCopy'), idx)"
+              @mouseleave="closeAddrTooltip"
+              @click="copyCell(p.email, idx, 'email')"
+            >{{ p.email }}<i v-if="copiedIdx === idx && copiedField === 'email'" class="fa-solid fa-check participant-table__addr-copied" aria-hidden="true"></i></span>
             <span v-else>
               <button
                 v-if="p.contactToken"
@@ -385,11 +368,11 @@ function goSendMessage(token: string, name: string) {
             <div v-if="p.address" class="participant-table__addr-wrap">
               <span
                 class="participant-table__addr-scroll"
-                @mouseenter="openAddrTooltip($event, p.address, idx)"
+                @mouseenter="openAddrTooltip($event, $t('common.clickToCopy'), idx)"
                 @mouseleave="closeAddrTooltip"
-                @click="copyAddress(p.address, idx)"
+                @click="copyCell(p.address, idx, 'address')"
               >{{ p.address }}</span>
-              <i v-if="copiedIdx === idx" class="fa-solid fa-check participant-table__addr-copied" aria-hidden="true"></i>
+              <i v-if="copiedIdx === idx && copiedField === 'address'" class="fa-solid fa-check participant-table__addr-copied" aria-hidden="true"></i>
             </div>
             <span v-else class="participant-table__none">—</span>
           </td>
@@ -534,6 +517,10 @@ function goSendMessage(token: string, name: string) {
   flex-shrink: 0;
   color: var(--color-secondary-green);
   font-size: 0.9rem;
+}
+
+.participant-table__email-text {
+  cursor: copy;
 }
 
 .participant-table__scroll {

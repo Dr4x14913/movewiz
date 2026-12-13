@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router.ts'
 import { api } from '../api'
+import { copyToClipboard } from '../clipboard'
 import Card from '../components/Card.vue'
 import Map from '../components/Map.vue'
 import FormLayout from '../components/FormLayout.vue'
@@ -51,6 +52,21 @@ const participants = ref<ParticipantData[]>([])
 const filteredParticipants = ref<ParticipantData[]>([])
 const searchText = ref('')
 const mapScrollRef = ref<HTMLDivElement | null>(null)
+
+// Clicking the organizer email or the address copies it; the green check
+// marks the copied field briefly so the user gets feedback.
+const copiedField = ref<'email' | 'address' | null>(null)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+
+async function copyField(text: string, field: 'email' | 'address') {
+  const ok = await copyToClipboard(text)
+  if (!ok) return
+  copiedField.value = field
+  clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => { copiedField.value = null }, 1500)
+}
+
+onUnmounted(() => clearTimeout(copiedTimer))
 
 const participantMarkers = computed(() => {
   return filteredParticipants.value
@@ -227,9 +243,9 @@ function formatDate(dateStr: string): string {
 
           <div class="event-page__info">
             <p>{{ formatDate(eventData.datePicker) }}</p>
-            <p>{{ eventData.firstName }} {{ eventData.lastName }}<span v-if="eventData.email" class="event-page__contact-email">{{ eventData.email }}</span></p>
+            <p>{{ eventData.firstName }} {{ eventData.lastName }}<span v-if="eventData.email" class="event-page__contact-email event-page__copy" :data-hint="$t('common.clickToCopy')" @click="copyField(eventData.email, 'email')">{{ eventData.email }}<i v-if="copiedField === 'email'" class="fa-solid fa-check event-page__copied" aria-hidden="true"></i></span></p>
             <div class="event-page__address-row">
-              <p>{{ eventData.address }}</p>
+              <p class="event-page__copy" :data-hint="$t('common.clickToCopy')" @click="copyField(eventData.address, 'address')">{{ eventData.address }}<i v-if="copiedField === 'address'" class="fa-solid fa-check event-page__copied" aria-hidden="true"></i></p>
               <a class="event-page__directions" :href="directionsUrl" :target="directionsNewTab ? '_blank' : undefined" rel="noopener noreferrer">
                 <i class="fa-solid fa-route" aria-hidden="true"></i>
                 {{ $t('eventPage.directions') }}
@@ -318,6 +334,48 @@ function formatDate(dateStr: string): string {
   color: var(--color-text-medium);
   font-size: 0.95em;
   margin-left: 0.5em;
+}
+
+/* Click-to-copy fields with a CSS-only hover hint (the info block never
+   sits inside a scrolling container, so a pseudo-element tooltip is safe).
+   The hint must out-z-index the map below it: .map-container does not create
+   a stacking context, so Leaflet's panes (z up to 700) and controls (z 1000)
+   compete here directly — 1050 beats them while staying under the navbar. */
+.event-page__copy {
+  cursor: copy;
+  position: relative;
+}
+
+.event-page__copy::after {
+  content: attr(data-hint);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 4px;
+  padding: 0.4rem 0.6rem;
+  background-color: var(--color-bg-cream);
+  border: 1px solid var(--color-secondary-green);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--color-text-dark);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 1050;
+}
+
+.event-page__copy:hover::after {
+  opacity: 1;
+}
+
+.event-page__copied {
+  margin-left: 0.4em;
+  color: var(--color-secondary-green);
+  font-size: 0.85em;
 }
 
 .event-page__address-row {

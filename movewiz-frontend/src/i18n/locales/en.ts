@@ -244,6 +244,7 @@ export default {
   common: {
     back: 'Go Back',
     ok: 'Ok',
+    clickToCopy: 'Click to copy',
     clear: 'Show all',
     address: {
       label: 'Address',
@@ -261,7 +262,7 @@ export default {
   },
   footer: {
     contact: 'Contact',
-    contactText: 'For any questions or support, please contact us.',
+    contactText: 'For any questions or support, please contact us by email: contact (at) movewiz (dot) fr',
     legal: 'Legal Notice',
     legalText: 'MoveWiz is a carpooling coordination platform. Users are responsible for the accuracy of the information they provide.',
     clickHint: 'Click for contact & legal info',
