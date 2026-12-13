@@ -29,8 +29,8 @@ import { RouterLink } from 'vue-router'
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 2.5rem 2rem;
-  margin-bottom: -2rem;
+  padding: 6rem 2rem 4rem;
+  min-height: calc(100vh - 200px);
   background-color: var(--color-bg-cream);
 }
 
@@ -216,7 +216,8 @@ import { RouterLink } from 'vue-router'
 
 @media (max-width: 600px) {
   .hero {
-    padding: 3rem 1.5rem;
+    padding: 4rem 1.5rem 3rem;
+    min-height: calc(100vh - 160px);
   }
 
   .hero__badge {
