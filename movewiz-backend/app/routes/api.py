@@ -9,7 +9,7 @@ from ..config import Config
 from ..extensions import db, limiter
 from ..models import Event, Participant
 from ..services import send_email_async, notify_all, verify_turnstile
-from ..email_locales import strings, subject, normalize_lang, get_locale
+from ..email_locales import strings, subject, normalize_lang, get_locale, format_date
 
 api_bp = Blueprint('api', __name__)
 
@@ -329,15 +329,17 @@ def create_event():
         html = render_template('event_creation.html',
             t=creation_strings,
             lang=lang,
-            intro=creation_strings['intro'].format(eventName=event_name),
+            # The intro is rendered with |safe (it embeds bold markup around
+            # the event name), so the interpolated value is escaped here.
+            intro=creation_strings['intro'].format(eventName=escape(event_name)),
             eventName=event_name,
             eventAddress=address,
-            eventDate=date_picker,
+            eventDate=format_date(lang, date_picker),
             eventComments=comments,
             publicUrl=read_url,
             privateUrl=write_url,
         )
-        send_email_async(email, subject(lang, 'eventCreated'), html)
+        send_email_async(email, subject(lang, 'eventCreated').format(event_name=event_name), html)
 
     return jsonify({'readUrl': read_url, 'writeUrl': write_url}), 201
 
@@ -727,19 +729,26 @@ def register_participant():
     # Send confirmation email to the new participant
     registered_strings = strings(lang, 'participant_registered')
     edit_url = _frontend_url('/edit-participant', edit_token)
+    event_date = format_date(lang, event.datePicker)
     html = render_template('participant_registered.html',
         t=registered_strings,
         lang=lang,
-        greeting=registered_strings['greeting'].format(firstName=first_name, lastName=last_name),
-        intro=registered_strings['intro'].format(eventName=event.eventName),
-        eventName=event.eventName,
-        url=url,
-        eventDate=event.datePicker,
-        eventAddress=event.address,
+        greeting=registered_strings['greeting'],
+        # The intro is rendered with |safe (it embeds bold markup around the
+        # date), so every interpolated value is escaped here.
+        intro=registered_strings['intro'].format(
+            eventName=escape(event.eventName), date=escape(event_date)),
+        participantAddress=address,
         role=mode_label,
+        phoneNumber=phone_number,
+        comments=comments,
+        url=url,
         editUrl=edit_url,
     )
-    send_email_async(email, subject(lang, 'registrationConfirmed'), html)
+    send_email_async(
+        email,
+        subject(lang, 'registrationConfirmed').format(event_name=event.eventName),
+        html)
 
     return jsonify({'message': 'Participant registered successfully'}), 200
 

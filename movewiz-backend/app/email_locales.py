@@ -12,30 +12,40 @@ falls back to English when it is missing or unsupported, so a missing/unknown
 language can never break email rendering.
 """
 
+from datetime import datetime
+
 DEFAULT_LANG = 'en'
+
+_MONTHS = {
+    'en': ['January', 'February', 'March', 'April', 'May', 'June',
+           'July', 'August', 'September', 'October', 'November', 'December'],
+    'fr': ['janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+           'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+}
 
 EMAIL_LOCALES = {
     'en': {
         'subjects': {
-            'eventCreated': '[Movewiz] Your carpool has been created',
+            'eventCreated': '[Movewiz] Your carpool "{event_name}" has been created',
             'newParticipant': '[Movewiz] {participant} from {city} joined the carpool "{event_name}"',
             'newParticipantNoCity': '[Movewiz] {participant} joined the carpool "{event_name}"',
-            'registrationConfirmed': '[Movewiz] Your registration is confirmed',
+            'registrationConfirmed': '[Movewiz] Registration confirmed for carpool "{event_name}"',
             'newMessage': '[Movewiz] New message about "{event_name}"',
         },
         'event_creation': {
             'header': 'Your carpool is ready',
             'greeting': 'Hello,',
-            'intro': 'Thanks for creating the carpool "{eventName}". Here are the details and your access links.',
+            'intro': 'Thanks for creating the carpool "<strong>{eventName}</strong>". Here are the details and your access links.',
             'details': 'Carpool details',
             'labelEventName': 'Carpool name',
             'labelDate': 'Date',
             'labelAddress': 'Address',
-            'linksTitle': 'Your access links',
             'openEvent': 'View the carpool',
-            'editEvent': 'Edit the carpool',
+            'editEvent': 'Edit or delete',
             'comments': 'Details',
-            'footer': 'Share your links to invite other participants.\n\nBest regards,\nThe MoveWiz team',
+            'publicLinkNote': 'Public link to share to invite participants',
+            'adminLinkNote': 'Carpool administration link — keep it safe and to yourself',
+            'footer': 'Best regards,\nThe MoveWiz team',
         },
         'new_participant': {
             'header': 'New participant',
@@ -53,17 +63,14 @@ EMAIL_LOCALES = {
         },
         'participant_registered': {
             'header': 'Registration confirmed',
-            'greeting': 'Hi {firstName} {lastName},',
-            'intro': 'Your registration for the carpool "{eventName}" is confirmed.',
-            'details': 'Carpool details',
-            'labelEventName': 'Carpool name',
-            'labelDate': 'Date',
-            'labelAddress': 'Address',
+            'greeting': 'Hello,',
+            'intro': 'Your registration for the carpool "<strong>{eventName}</strong>" on <strong>{date}</strong> is confirmed.',
+            'details': 'Your registration details',
+            'labelAddress': 'Your departure address',
             'labelRole': 'Your role',
-            'viewIntro': 'To open the carpool:',
+            'labelPhone': 'Your phone',
+            'labelComments': 'Comments',
             'viewEvent': 'View the carpool',
-            'editTitle': 'Edit your registration',
-            'editText': 'You can update your details at any time with this link:',
             'editButton': 'Edit my registration',
             'footer': 'See you soon!\n\nBest regards,\nThe MoveWiz team',
         },
@@ -84,25 +91,26 @@ EMAIL_LOCALES = {
     },
     'fr': {
         'subjects': {
-            'eventCreated': '[Movewiz] Votre covoiturage a été créé',
+            'eventCreated': '[Movewiz] Votre covoiturage « {event_name} » a été créé',
             'newParticipant': '[Movewiz] {participant} de {city} a rejoint le covoiturage « {event_name} »',
             'newParticipantNoCity': '[Movewiz] {participant} a rejoint le covoiturage « {event_name} »',
-            'registrationConfirmed': '[Movewiz] Votre inscription est confirmée',
+            'registrationConfirmed': '[Movewiz] Inscription confirmée pour covoiturage « {event_name} »',
             'newMessage': '[Movewiz] Nouveau message au sujet de « {event_name} »',
         },
         'event_creation': {
             'header': 'Votre covoiturage est prêt',
             'greeting': 'Bonjour,',
-            'intro': 'Merci d\'avoir créé le covoiturage « {eventName} ». Voici les détails et vos liens d\'accès.',
+            'intro': 'Merci d\'avoir créé le covoiturage « <strong>{eventName}</strong> ». Voici les détails et vos liens d\'accès.',
             'details': 'Détails du covoiturage',
             'labelEventName': 'Nom du covoiturage',
             'labelDate': 'Date',
             'labelAddress': 'Adresse',
-            'linksTitle': 'Vos liens d\'accès',
             'openEvent': 'Voir le covoiturage',
-            'editEvent': 'Modifier le covoiturage',
+            'editEvent': 'Modifier ou supprimer',
             'comments': 'Précisions',
-            'footer': 'Partagez vos liens pour inviter d\'autres participants.\n\nCordialement,\nL\'équipe MoveWiz',
+            'publicLinkNote': 'Lien public à partager pour inviter des participants',
+            'adminLinkNote': 'Lien d\'administration du covoiturage, à garder pour vous bien au chaud',
+            'footer': 'Cordialement,\nL\'équipe MoveWiz',
         },
         'new_participant': {
             'header': 'Nouveau participant',
@@ -120,17 +128,14 @@ EMAIL_LOCALES = {
         },
         'participant_registered': {
             'header': 'Inscription confirmée',
-            'greeting': 'Bonjour {firstName} {lastName},',
-            'intro': 'Votre inscription au covoiturage « {eventName} » est confirmée.',
-            'details': 'Détails du covoiturage',
-            'labelEventName': 'Nom du covoiturage',
-            'labelDate': 'Date',
-            'labelAddress': 'Adresse',
+            'greeting': 'Bonjour,',
+            'intro': 'Votre inscription au covoiturage « <strong>{eventName}</strong> » du <strong>{date}</strong> est confirmée.',
+            'details': 'Détails de votre inscription',
+            'labelAddress': 'Votre adresse de départ',
             'labelRole': 'Votre rôle',
-            'viewIntro': 'Pour ouvrir le covoiturage :',
+            'labelPhone': 'Votre Téléphone',
+            'labelComments': 'Commentaire',
             'viewEvent': 'Voir le covoiturage',
-            'editTitle': 'Modifier votre inscription',
-            'editText': 'Vous pouvez modifier vos informations à tout moment avec ce lien :',
             'editButton': 'Modifier mon inscription',
             'footer': 'À bientôt !\n\nCordialement,\nL\'équipe MoveWiz',
         },
@@ -183,3 +188,21 @@ def subject(lang, key):
     ``{event_name}``); the caller is responsible for ``.format(...)``-ing those.
     """
     return get_locale(lang)['subjects'][key]
+
+
+def format_date(lang, value):
+    """Render an ISO ``YYYY-MM-DD`` date in the locale's natural format.
+
+    English reads like ``July 15, 2026``; French like ``15 juillet 2026``.
+    Values that cannot be parsed are returned unchanged so email rendering is
+    never broken by bad stored data.
+    """
+    try:
+        parsed = datetime.strptime(value, '%Y-%m-%d')
+    except (ValueError, TypeError):
+        return value
+    lang = normalize_lang(lang)
+    months = _MONTHS[lang]
+    if lang == 'fr':
+        return f'{parsed.day} {months[parsed.month - 1]} {parsed.year}'
+    return f'{months[parsed.month - 1]} {parsed.day}, {parsed.year}'
