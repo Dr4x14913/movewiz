@@ -3,6 +3,7 @@ import { onUnmounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import ThemeToggle from './components/ThemeToggle.vue'
 import LangToggle from './components/LangToggle.vue'
+import FooterBar from './components/FooterBar.vue'
 
 function applyTheme() {
   const saved = localStorage.getItem('theme')
@@ -31,6 +32,7 @@ applyTheme()
   <main>
     <RouterView />
   </main>
+  <FooterBar />
 </template>
 
 <style scoped>
@@ -93,6 +95,23 @@ applyTheme()
 .navbar__links a.active {
   background-color: var(--color-primary-green);
   color: #ffffff;
+}
+
+:global(body) {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+:global(#app) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
 }
 
 @media (max-width: 600px) {

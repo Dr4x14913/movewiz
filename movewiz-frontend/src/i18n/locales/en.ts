@@ -259,4 +259,11 @@ export default {
       legendToggle: 'Toggle legend',
     },
   },
+  footer: {
+    contact: 'Contact',
+    contactText: 'For any questions or support, please contact us.',
+    legal: 'Legal Notice',
+    legalText: 'MoveWiz is a carpooling coordination platform. Users are responsible for the accuracy of the information they provide.',
+    clickHint: 'Click for contact & legal info',
+  },
 }

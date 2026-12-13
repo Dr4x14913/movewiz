@@ -260,4 +260,11 @@ export default {
       legendToggle: 'Afficher/masquer la légende',
     },
   },
+  footer: {
+    contact: 'Contact',
+    contactText: 'Pour toute question ou assistance, veuillez nous contacter.',
+    legal: 'Mentions légales',
+    legalText: 'MoveWiz est une plateforme de covoiturage. Les utilisateurs sont responsables de l\'exactitude des informations qu\'ils fournissent.',
+    clickHint: 'Cliquez pour les infos contact & légales',
+  },
 }
