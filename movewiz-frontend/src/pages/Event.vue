@@ -52,6 +52,13 @@ const participants = ref<ParticipantData[]>([])
 const filteredParticipants = ref<ParticipantData[]>([])
 const searchText = ref('')
 const mapScrollRef = ref<HTMLDivElement | null>(null)
+// Current map viewport (bounds), used to hide off-screen participants
+// from the table; null until the map reports its first viewport.
+const mapViewport = ref<{ south: number; west: number; north: number; east: number } | null>(null)
+
+function onViewportChanged(bounds: { south: number; west: number; north: number; east: number } | null) {
+  mapViewport.value = bounds
+}
 
 // Clicking the organizer email or the address copies it; the green check
 // marks the copied field briefly so the user gets feedback.
@@ -265,13 +272,14 @@ function formatDate(dateStr: string): string {
               :is_editable="false"
               :main-marker-popup="mainMarkerPopup"
               height="350px"
+              @viewport-changed="onViewportChanged"
             />
           </div>
           <button v-if="searchText" @click="searchText = ''" class="event-page__clear">{{ $t('common.clear') }}</button>
         </Card>
 
         <Card v-if="!isErrored && eventData" collapsible default-expanded :title="$t('eventPage.participants.title') + ' (' + participants.length + ')'" variant="borderless">
-          <ParticipantTable :name-filter="searchText" :participants="participants" @filtered="onFiltered" />
+          <ParticipantTable :name-filter="searchText" :participants="participants" :viewport="mapViewport" @filtered="onFiltered" />
         </Card>
       </FormLayout>
 

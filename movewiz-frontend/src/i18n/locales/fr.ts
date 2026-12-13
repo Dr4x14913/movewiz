@@ -106,6 +106,8 @@ export default {
       both: 'Conducteur ou passager',
       showComments: 'Voir les commentaires',
       legendHint: 'Cliquez sur une pastille pour voir les détails d\'un participant.',
+      clusterTooltip: '{count} participants à proximité',
+      clusterHint: 'Cliquez sur la pastille pour zoomer.',
     },
   },
   editEvent: {

@@ -27,8 +27,13 @@ const props = withDefaults(defineProps<{
   nameFilter?: string,
   // Organizer mode: shows an actions column with edit/delete buttons
   admin?: boolean,
+  // Map viewport bounds: when provided, only participants whose pin is
+  // currently on screen are listed. Emitted `filtered` lists are not
+  // affected, so the map keeps every filtered pin regardless of viewport.
+  viewport?: { south: number; west: number; north: number; east: number } | null,
 }>(), {
   admin: false,
+  viewport: null,
 })
 
 const emit = defineEmits<{
@@ -244,6 +249,18 @@ const sortedParticipants = computed(() => {
   })
 })
 
+// Rows actually rendered: the sorted, filtered list restricted to the map
+// viewport when one is provided. Participants without a location are never
+// on the map, so they always stay listed.
+const displayedParticipants = computed(() => {
+  const v = props.viewport
+  if (!v) return sortedParticipants.value
+  return sortedParticipants.value.filter((p) =>
+    p.latitude === undefined || p.longitude === undefined ||
+    (p.latitude >= v.south && p.latitude <= v.north &&
+      p.longitude >= v.west && p.longitude <= v.east))
+})
+
 function resetFilters() {
   modeFilter.value = ''
   colFilters.value = { name: '', phone: '', email: '', address: '' }
@@ -316,7 +333,7 @@ function goSendMessage(token: string, name: string) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(p, idx) in sortedParticipants" :key="idx">
+          <tr v-for="(p, idx) in displayedParticipants" :key="idx">
           <td class="participant-table__name">
             <a href="#" @click.prevent="colFilters.name = `${p.firstName} ${p.lastName}`">{{ p.firstName }} {{ p.lastName }}</a>
             <span v-if="p.comments" class="participant-table__desc-wrap">

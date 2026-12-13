@@ -69,7 +69,18 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'location-selected': [data: { lat: number; lng: number; address: string }]
   'marker-clicked': [name: string],
+  'viewport-changed': [bounds: { south: number; west: number; north: number; east: number } | null],
 }>()
+
+// Participant pins closer than this many pixels on screen are merged into a
+// single cluster pin showing their count.
+const CLUSTER_RADIUS_PX = 60
+const MAX_CLUSTER_ZOOM = 18
+
+interface ParticipantCluster {
+  latLng: L.LatLng
+  members: AdditionalMarker[]
+}
 
 const mapContainer = ref<HTMLDivElement | null>(null)
 const isFullscreen = ref(false)
@@ -147,6 +158,48 @@ function buildMarkerHtml(m: AdditionalMarker): string {
   else if (m.contactUrl)
     rows.push(`<div class="map-marker-popup__row"><a class="map-marker-popup__contact" href="${escapeHtml(m.contactUrl)}">${escapeHtml(t('sendMessage.buttonLabel'))}</a></div>`)
   return rows.join('')
+}
+
+// Green pin with the number of grouped participants.
+function getClusterIcon(count: number) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="map-cluster-marker">${count}</div>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+  })
+}
+
+function buildClusterTooltipHtml(cluster: ParticipantCluster): string {
+  return [
+    `<div class="map-marker-popup__name">${escapeHtml(t('eventPage.participants.clusterTooltip', { count: cluster.members.length }))}</div>`,
+    `<div class="map-marker-popup__comments">${escapeHtml(t('eventPage.participants.clusterHint'))}</div>`,
+  ].join('')
+}
+
+function computeClusters(markers: AdditionalMarker[]): ParticipantCluster[] {
+  if (!map) return []
+  const zoom = map.getZoom()
+  const groups: { sum: L.Point; members: AdditionalMarker[] }[] = []
+  for (const m of markers) {
+    const point = map.project([m.lat, m.lng], zoom)
+    const group = groups.find((g) => g.sum.divideBy(g.members.length).distanceTo(point) <= CLUSTER_RADIUS_PX)
+    if (group) {
+      group.sum = group.sum.add(point)
+      group.members.push(m)
+    } else {
+      groups.push({ sum: point, members: [m] })
+    }
+  }
+  return groups.map((g) => ({
+    members: g.members,
+    latLng: map!.unproject(g.sum.divideBy(g.members.length), zoom),
+  }))
+}
+
+function zoomIntoCluster(latLng: L.LatLng) {
+  if (!map) return
+  map.setView(latLng, Math.min(map.getZoom() + 2, MAX_CLUSTER_ZOOM))
 }
 
 // Orange icon for main event marker
@@ -260,7 +313,10 @@ function updateLegend() {
   legendControl.addTo(map)
 }
 
-function updateAdditionalMarkers() {
+// `refit` re-fits the map bounds to all points; it is only wanted when the
+// markers change (props update / first render), never on zoom, otherwise a
+// cluster zoom-in would immediately be undone.
+function updateAdditionalMarkers(refit = false) {
   if (!map) return
 
   if (additionalMarkersLayer) {
@@ -277,32 +333,46 @@ function updateAdditionalMarkers() {
   }
 
   if (!props.additionalMarkers || props.additionalMarkers.length === 0) {
-    if (props.fitMarkers && allPoints.length > 0) {
+    if (refit && props.fitMarkers && allPoints.length > 0) {
       const bounds = L.latLngBounds(allPoints)
       map.fitBounds(bounds.pad(0.1))
     }
     return
   }
 
-  const markerLayer: L.Marker[] = []
-  props.additionalMarkers.forEach((m) => {
-    allPoints.push([m.lat, m.lng])
-    const mk = L.marker([m.lat, m.lng], { icon: getIcon(m) })
-      .bindTooltip(buildMarkerHtml(m), {
+  computeClusters(props.additionalMarkers).forEach((cluster) => {
+    cluster.members.forEach((m) => allPoints.push([m.lat, m.lng]))
+
+    if (cluster.members.length === 1) {
+      const m = cluster.members[0]!
+      if (!m) return
+      const mk = L.marker([m.lat, m.lng], { icon: getIcon(m) })
+        .bindTooltip(buildMarkerHtml(m), {
+          direction: 'top',
+          offset: [0, -10],
+          className: 'map-marker-tooltip',
+          opacity: 1,
+        })
+        .bindPopup(buildMarkerHtml(m), { className: 'map-marker-popup' })
+        .on('click', () => {
+          emit('marker-clicked', m.tooltip)
+        })
+      additionalMarkersLayer?.addLayer(mk)
+      return
+    }
+
+    const clusterMarker = L.marker(cluster.latLng, { icon: getClusterIcon(cluster.members.length) })
+      .bindTooltip(buildClusterTooltipHtml(cluster), {
         direction: 'top',
-        offset: [0, -10],
+        offset: [0, -18],
         className: 'map-marker-tooltip',
         opacity: 1,
       })
-      .bindPopup(buildMarkerHtml(m), { className: 'map-marker-popup' })
-      .on('click', () => {
-        emit('marker-clicked', m.tooltip)
-      })
-    additionalMarkersLayer?.addLayer(mk)
-    markerLayer.push(mk)
+      .on('click', () => zoomIntoCluster(cluster.latLng))
+    additionalMarkersLayer?.addLayer(clusterMarker)
   })
 
-  if (props.fitMarkers && allPoints.length > 0) {
+  if (refit && props.fitMarkers && allPoints.length > 0) {
     const bounds = L.latLngBounds(allPoints)
     map.whenReady(() => {
       map?.fitBounds(bounds.pad(0.1))
@@ -318,6 +388,29 @@ function onMapClick(e: L.LeafletMouseEvent) {
   }
 }
 
+// Only emits when the bounds actually changed: refitting the map (props
+// change) fires moveend, and re-emitting identical bounds would bounce the
+// parent into an infinite marker → props → refit loop.
+let lastViewport: { south: number; west: number; north: number; east: number } | null = null
+
+function emitViewportChanged() {
+  if (!map) {
+    if (lastViewport !== null) {
+      lastViewport = null
+      emit('viewport-changed', null)
+    }
+    return
+  }
+  const b = map.getBounds()
+  const next = { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }
+  if (lastViewport &&
+      lastViewport.south === next.south && lastViewport.west === next.west &&
+      lastViewport.north === next.north && lastViewport.east === next.east)
+    return
+  lastViewport = next
+  emit('viewport-changed', next)
+}
+
 function initializeMap() {
   if (!mapContainer.value) return
 
@@ -330,12 +423,17 @@ function initializeMap() {
     attribution: '&copy; OpenStreetMap contributors'
   }).addTo(map)
   map.on('click', onMapClick)
+  // Clusters depend on the pixel scale, so they are regrouped on every zoom.
+  map.on('zoomend', () => updateAdditionalMarkers())
+  // Any pan or zoom changes which participants are on screen.
+  map.on('moveend', emitViewportChanged)
 
   if (props.displayMainMarker)
     updateMarker(props.lat, props.lng)
 
-  updateAdditionalMarkers()
+  updateAdditionalMarkers(true)
   updateLegend()
+  emitViewportChanged()
 }
 
 function cleanupMap() {
@@ -391,7 +489,7 @@ onUnmounted(() => {
 watch(props, (new_val) => {
   if (new_val.displayMainMarker)
     updateMarker(props.lat, props.lng)
-  updateAdditionalMarkers()
+  updateAdditionalMarkers(true)
   updateLegend()
 })
 </script>
@@ -704,6 +802,23 @@ watch(props, (new_val) => {
   line-height: 1.5;
   letter-spacing: 0.02em;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.map-cluster-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background-color: var(--color-primary-green);
+  border: 3px solid #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
 .map-marker-popup__row {

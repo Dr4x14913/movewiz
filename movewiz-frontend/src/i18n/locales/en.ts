@@ -106,6 +106,8 @@ export default {
       both: 'Driver or passenger',
       showComments: 'Show comments',
       legendHint: 'Click on a pill to see details about the participant.',
+      clusterTooltip: '{count} participants nearby',
+      clusterHint: 'Click the pin to zoom in.',
     },
   },
   editEvent: {
