@@ -6,21 +6,12 @@ import LangToggle from './components/LangToggle.vue'
 
 function applyTheme() {
   const saved = localStorage.getItem('theme')
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-  const theme = saved || (prefersDark ? 'dark' : 'light')
+  const theme = saved || 'dark'
   document.documentElement.dataset.theme = theme
 }
 applyTheme()
 
-const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-function onSystemThemeChange() {
-  if (!localStorage.getItem('theme')) applyTheme()
-}
-mediaQuery.addEventListener('change', onSystemThemeChange)
 
-onUnmounted(() => {
-  mediaQuery.removeEventListener('change', onSystemThemeChange)
-})
 </script>
 
 <template>

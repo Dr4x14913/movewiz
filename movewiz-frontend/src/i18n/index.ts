@@ -8,10 +8,7 @@ function detectLocale(): string {
   const saved = localStorage.getItem('locale')
   if (saved) return saved
 
-  const browserLang = navigator.language.slice(0, 2)
-  if (browserLang === 'fr') return 'fr'
-
-  return fallbackLocale
+  return 'fr'
 }
 
 const i18n = createI18n({
