@@ -18,6 +18,7 @@ applyTheme()
 <template>
   <nav class="navbar">
     <RouterLink to="/" class="navbar__brand">
+      <img src="./assets/logo.png" alt="MoveWiz logo" class="navbar__logo" />
       <span class="navbar__brand-move">Move</span>
       <span class="navbar__brand-wiz">Wiz</span>
     </RouterLink>
@@ -60,6 +61,12 @@ applyTheme()
 
 .navbar__brand:hover {
   opacity: 0.8;
+}
+
+.navbar__logo {
+  height: 2.25rem;
+  width: auto;
+  margin-right: 0.5rem;
 }
 
 .navbar__brand-move {
@@ -112,6 +119,15 @@ applyTheme()
 
 main {
   flex: 1;
+  /* lets the home page shrink to the leftover viewport height instead of
+     pushing the footer out when the hero is taller than the free space */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+main :deep(.hero) {
+  flex: 1;
 }
 
 @media (max-width: 600px) {
@@ -123,6 +139,10 @@ main {
 
   .navbar__brand {
     font-size: 1.4rem;
+  }
+
+  .navbar__logo {
+    height: 1.75rem;
   }
 
   .navbar__links {

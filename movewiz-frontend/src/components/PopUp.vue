@@ -7,9 +7,7 @@
       <div v-if="show" class="popup-overlay" @click.self="onClose">
         <div class="popup" :class="`popup--${type}`">
           <div class="popup__icon">
-            <i v-if="type === 'success'" class="fa-solid fa-circle-check" style="font-size: 2.5rem"></i>
-            <i v-else-if="type === 'error'" class="fa-solid fa-circle-xmark" style="font-size: 2.5rem"></i>
-            <i v-else class="fa-solid fa-info" style="font-size: 2.5rem"></i>
+            <img src="../assets/logo.png" alt="MoveWiz logo" class="popup__logo" />
           </div>
           <h3 v-if="title" class="popup__title">{{ title }}</h3>
           <div class="popup__body">
@@ -152,6 +150,12 @@ const emit = defineEmits<{
 .popup--info .popup__icon {
   color: var(--color-text-medium);
   background: var(--color-hover-bg);
+}
+
+.popup__logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
 }
 
 .popup__title {

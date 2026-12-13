@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from './pages/Home.vue'
+import About from './pages/About.vue'
 import CreateEvent from './pages/CreateEvent.vue'
 import Event from './pages/Event.vue'
 import EditEvent from './pages/EditEvent.vue'
@@ -15,7 +16,7 @@ const routes = [
   { path: '/edit-participant', component: EditParticipant, props: route => ({ token: route.query.token }) },
   { path: '/register-participant', component: RegisterParticipantPage, props: route => ({ token: route.query.token }) },
   { path: '/sendMessage', component: SendMessage, props: route => ({ token: route.query.token, name: route.query.name }) },
-  { path: '/about', component: Home },
+  { path: '/about', component: About },
 ]
 
 export const router = createRouter({

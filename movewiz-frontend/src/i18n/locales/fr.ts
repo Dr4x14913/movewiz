@@ -203,7 +203,9 @@ export default {
     },
   },
   about: {
-    title: 'C\'est ça',
+    title: 'À propos',
+    construction: 'Cette page est en construction',
+    constructionText: 'Quelque chose de nouveau arrive. Revenez bientôt !',
   },
   registerParticipant: {
     toggle: 'S\'inscrire à cet événement',
