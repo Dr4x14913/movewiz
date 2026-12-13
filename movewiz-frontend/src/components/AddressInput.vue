@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import Spinner from './Spinner.vue'
+import { formatShortAddress, type NominatimAddress } from '../address'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -21,7 +22,14 @@ const emit = defineEmits<{
   'location-selected': [data: { address: string; lat: number; lng: number }]
 }>()
 
-const suggestions = ref<Array<{ display_name: string; lat: string; lon: string }>>([])
+interface Suggestion {
+  display_name: string
+  lat: string
+  lon: string
+  short: string
+}
+
+const suggestions = ref<Suggestion[]>([])
 const showSuggestions = ref(false)
 const searchLoading = ref(false)
 let searchTimeout: ReturnType<typeof setTimeout> | null = null
@@ -35,10 +43,15 @@ async function fetchAddressSuggestions(query: string) {
   searchLoading.value = true
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&countrycodes=fr&viewbox=-5,40,10,55&bounded=0`
+      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&q=${encodeURIComponent(query)}&limit=5&countrycodes=fr&viewbox=-5,40,10,55&bounded=0`
     )
     const data = await res.json()
-    suggestions.value = data
+    suggestions.value = data.map((item: { display_name: string; lat: string; lon: string; address?: NominatimAddress }) => ({
+      display_name: item.display_name,
+      lat: item.lat,
+      lon: item.lon,
+      short: formatShortAddress(item.address, item.display_name)
+    }))
     showSuggestions.value = true
   } catch (e) {
     console.error('Error fetching suggestions:', e)
@@ -66,8 +79,8 @@ function onFocus() {
   }
 }
 
-function selectSuggestion(item: { display_name: string; lat: string; lon: string }) {
-  const address = item.display_name
+function selectSuggestion(item: Suggestion) {
+  const address = item.short
   showSuggestions.value = false
   suggestions.value = []
   emit('update:modelValue', address)
@@ -117,7 +130,7 @@ defineExpose({ closeSuggestions })
           :key="index"
           @mousedown="selectSuggestion(suggestion)"
         >
-          {{ suggestion.display_name }}
+          {{ suggestion.short }}
         </li>
       </ul>
     </div>

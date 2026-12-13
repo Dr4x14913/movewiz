@@ -22,6 +22,7 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import L from 'leaflet'
+import { formatShortAddress } from '../address'
 import 'leaflet/dist/leaflet.css'
 
 interface AdditionalMarker {
@@ -181,11 +182,11 @@ async function reverseGeocode(latitude: number, longitude: number) {
   let address = ''
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`
+      `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&lat=${latitude}&lon=${longitude}`
     )
     if (res.ok) {
       const data = await res.json()
-      address = data.display_name || ''
+      address = formatShortAddress(data.address, data.display_name || '')
     }
   } catch (e) {
     console.error('Error reverse geocoding:', e)

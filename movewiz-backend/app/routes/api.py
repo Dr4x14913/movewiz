@@ -4,6 +4,7 @@ from email_validator import validate_email, EmailNotValidError
 
 from flask import render_template
 from flask import Blueprint, request, jsonify
+from markupsafe import escape
 from ..config import Config
 from ..extensions import db, limiter
 from ..models import Event, Participant
@@ -688,6 +689,10 @@ def register_participant():
     # Notify all (uses the language chosen by the person who just registered)
     lang = normalize_lang(data.get('language'))
     mode_label = get_locale(lang)['mode'][mode]
+    # The stored address is short ("number street, city"); the subject line
+    # only needs the city, taken as the segment after the last comma.
+    city = address.rsplit(',', 1)[-1].strip() if ',' in address else ''
+    participant_label = f'{first_name} {last_name}'.strip()
     # Build the link server-side from FRONTEND_BASE_URL (never from the client);
     # it is pasted into the notification email sent to every participant.
     url = _frontend_url('/event', token)
@@ -698,16 +703,19 @@ def register_participant():
     notify_all(
         event.id,
         event.email if event.organizerNotify else None,
-        subject(lang, 'newParticipant'),
+        (subject(lang, 'newParticipant') if city else subject(lang, 'newParticipantNoCity')).format(
+            participant=participant_label, city=city, event_name=event.eventName),
         {
             't': notify_strings,
             'lang': lang,
+            # The intro is rendered with |safe (it embeds a bold name), so every
+            # interpolated value is escaped here.
             'intro': notify_strings['intro'].format(
-                firstName=first_name, lastName=last_name, eventName=event.eventName),
-            'firstName': first_name,
-            'lastName': last_name,
+                name=f'{escape(first_name)} {escape(last_name)}',
+                eventName=escape(event.eventName)),
             'mode': mode_label,
             'email': email if show_email else notify_strings['hiddenEmail'],
+            'address': address,
             'comments': comments,
             'phoneNumber': phone_number,
             'url': url,
