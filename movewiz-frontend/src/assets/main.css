@@ -206,6 +206,9 @@ label {
 
 /* Page Layout */
 .page {
+  /* max-width applies to the content box by default: with the mobile
+     padding below, the page would end up 2rem wider than the viewport */
+  box-sizing: border-box;
   max-width: 80vw;
   margin: 0 auto;
 }

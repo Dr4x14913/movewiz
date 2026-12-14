@@ -221,8 +221,16 @@ function updateMarker(latitude: number, longitude: number) {
   } else {
     marker = L.marker([latitude, longitude], { draggable: props.is_editable, icon: orangeIcon }).addTo(map)
 
-    if (props.mainMarkerPopup)
-      marker.bindPopup(buildMainMarkerPopupHtml(), { className: 'map-marker-popup' })
+    if (props.mainMarkerPopup) {
+      const mainPopupHtml = buildMainMarkerPopupHtml()
+      marker.bindPopup(mainPopupHtml, { className: 'map-marker-popup' })
+      marker.bindTooltip(mainPopupHtml, {
+        direction: 'top',
+        offset: [0, -10],
+        className: 'map-marker-tooltip',
+        opacity: 1,
+      })
+    }
 
     marker.on('dragend', (e: any) => {
       const pos = e.target.getLatLng()
@@ -379,6 +387,21 @@ function updateAdditionalMarkers(refit = false) {
     })
   }
 }
+
+// Re-fit the view to every marker (event + participants): used by the
+// table's "reset filters" button to undo a viewport-based filtering.
+function fitAll() {
+  if (!map || !props.fitMarkers) return
+  const points: L.LatLngTuple[] = []
+  if (props.displayMainMarker)
+    points.push([props.lat, props.lng])
+  for (const m of props.additionalMarkers ?? [])
+    points.push([m.lat, m.lng])
+  if (points.length === 0) return
+  map.fitBounds(L.latLngBounds(points).pad(0.1))
+}
+
+defineExpose({ fitAll })
 
 function onMapClick(e: L.LeafletMouseEvent) {
   if (props.is_editable) {

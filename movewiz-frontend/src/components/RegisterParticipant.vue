@@ -142,6 +142,8 @@ async function registerParticipant() {
         const errorMsg = resp.error || t('registerParticipant.popup.errorDefault')
         if (errorMsg.includes('latitude') || errorMsg.includes('longitude')) {
           form_resp_msg.value = t('registerParticipant.popup.errorMissingLocation')
+        } else if (errorMsg === 'Already registered') {
+          form_resp_msg.value = t('registerParticipant.popup.errorEmailExists')
         } else {
           form_resp_msg.value = errorMsg
         }
@@ -251,6 +253,11 @@ function onSuccessConfirm() {
           </div>
 
           <div class="form__field">
+            <label for="reg-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
+            <input id="reg-phone" type="tel" v-model="phoneNumber" @input="onPhoneInput"/>
+          </div>
+
+          <div class="form__field">
             <label for="reg-mode">{{ $t('registerParticipant.details.mode') }} <span class="form__required">*</span></label>
             <select id="reg-mode" v-model="mode" required>
               <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
@@ -260,13 +267,20 @@ function onSuccessConfirm() {
           </div>
 
           <div class="form__field">
-            <label for="reg-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
-            <input id="reg-phone" type="tel" v-model="phoneNumber" @input="onPhoneInput"/>
-          </div>
-
-          <div class="form__field">
             <label for="reg-comments">{{ $t('registerParticipant.details.comments') }}</label>
             <textarea id="reg-comments" v-model="comments" rows="4" :placeholder="$t('registerParticipant.details.commentsPlaceholder')"></textarea>
+          </div>
+
+          <div class="form__checkboxes form__field--full">
+            <label class="form__checkbox">
+              <input type="checkbox" v-model="hideEmail" />
+              {{ $t('registerParticipant.details.hideEmail') }}
+            </label>
+
+            <label class="form__checkbox">
+              <input type="checkbox" v-model="notifyMe" />
+              {{ $t('registerParticipant.details.notifyMe') }}
+            </label>
           </div>
 
           <div v-if="turnstileSiteKey" class="form__field form__field--full">
@@ -292,18 +306,6 @@ function onSuccessConfirm() {
 
         <input type="hidden" name="reg-lat" :value="lat" />
         <input type="hidden" name="reg-long" :value="long_" />
-
-        <div class="form__checkboxes">
-          <label class="form__checkbox">
-            <input type="checkbox" v-model="hideEmail" />
-            {{ $t('registerParticipant.details.hideEmail') }}
-          </label>
-
-          <label class="form__checkbox">
-            <input type="checkbox" v-model="notifyMe" />
-            {{ $t('registerParticipant.details.notifyMe') }}
-          </label>
-        </div>
       </Card>
     </FormLayout>
   </div>

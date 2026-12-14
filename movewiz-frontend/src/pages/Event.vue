@@ -52,6 +52,7 @@ const participants = ref<ParticipantData[]>([])
 const filteredParticipants = ref<ParticipantData[]>([])
 const searchText = ref('')
 const mapScrollRef = ref<HTMLDivElement | null>(null)
+const mapRef = ref<InstanceType<typeof Map> | null>(null)
 // Current map viewport (bounds), used to hide off-screen participants
 // from the table; null until the map reports its first viewport.
 const mapViewport = ref<{ south: number; west: number; north: number; east: number } | null>(null)
@@ -263,6 +264,7 @@ function formatDate(dateStr: string): string {
 
           <div ref="mapScrollRef">
             <Map
+              ref="mapRef"
               :lat="eventData.latitude"
               :lng="eventData.longitude"
               :zoom="10"
@@ -279,7 +281,7 @@ function formatDate(dateStr: string): string {
         </Card>
 
         <Card v-if="!isErrored && eventData" collapsible default-expanded :title="$t('eventPage.participants.title') + ' (' + participants.length + ')'" variant="borderless">
-          <ParticipantTable :name-filter="searchText" :participants="participants" :viewport="mapViewport" @filtered="onFiltered" />
+          <ParticipantTable :name-filter="searchText" :participants="participants" :viewport="mapViewport" @filtered="onFiltered" @reset-view="mapRef?.fitAll()" />
         </Card>
       </FormLayout>
 

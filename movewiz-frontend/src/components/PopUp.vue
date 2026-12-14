@@ -5,7 +5,7 @@
   <Teleport to="body">
     <Transition name="popup">
       <div v-if="show" class="popup-overlay" @click.self="onClose">
-        <div class="popup" :class="`popup--${type}`">
+        <div class="popup" :class="[`popup--${type}`, { 'popup--wide': wide }]">
           <div class="popup__icon">
             <img src="../assets/logo.png" alt="MoveWiz logo" class="popup__logo" />
           </div>
@@ -37,11 +37,14 @@ const props = withDefaults(defineProps<{
   title?: string
   type?: 'success' | 'error' | 'info'
   show?: boolean
+  // Wider popup for long-form content (e.g. the legal notice)
+  wide?: boolean
 }>(), {
   type: 'info',
   show: true,
   message: '',
-  title: ''
+  title: '',
+  wide: false
 })
 
 const show = ref(props.show)
@@ -88,6 +91,10 @@ const emit = defineEmits<{
 .popup__body {
   overflow-y: auto;
   min-height: 0;
+}
+
+.popup--wide {
+  max-width: 600px;
 }
 
 .popup__actions {

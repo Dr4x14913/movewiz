@@ -32,6 +32,17 @@ import { RouterLink } from 'vue-router'
   overflow: hidden;
 }
 
+/* On small or short viewports the hero content can be taller than the
+   viewport (wrapped badges, two-line CTA, sticky navbar): let the page
+   grow and scroll instead of clipping the CTA behind the footer. */
+@media (max-width: 600px), (max-height: 700px) {
+  :global(body:has(.hero)) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}
+
 .hero {
   position: relative;
   overflow: hidden;

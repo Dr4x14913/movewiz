@@ -209,7 +209,7 @@ export default {
   },
   registerParticipant: {
     toggle: 'Register for this event',
-    toggleWithName: 'Register for {name}',
+    toggleWithName: 'Join the carpool for {name}',
     submit: 'Register',
     confirm: {
       title: 'Confirm Your Registration',
@@ -225,7 +225,7 @@ export default {
     },
     details: {
       title: 'Details',
-      mode: 'Mode',
+      mode: 'Driver/Passenger',
       driver: 'Driver',
       passenger: 'Passenger',
       both: 'Driver or passenger',
@@ -242,6 +242,7 @@ export default {
       successDesc: 'You have been registered for this event.',
       errorTitle: 'Registration failed',
       errorDefault: 'An error occurred. Please try again.',
+      errorEmailExists: 'Email already registered',
       errorMissingLocation: 'The address you entered could not be recognized. Please try typing it again or select it from the suggestions.',
     },
   },
@@ -266,9 +267,8 @@ export default {
   },
   footer: {
     contact: 'Contact',
-    contactText: 'For any questions or support, please contact us by email: contact (at) movewiz (dot) fr',
+    contactText: 'For any questions or support, please contact us by email:',
     legal: 'Legal Notice',
-    legalText: 'MoveWiz is a carpooling coordination platform. Users are responsible for the accuracy of the information they provide.',
     clickHint: 'Click for contact & legal info',
   },
 }

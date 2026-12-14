@@ -40,6 +40,9 @@ const emit = defineEmits<{
   filtered: [participants: Participant[]]
   edit: [participant: Participant]
   remove: [participant: Participant]
+  // The rendered list is restricted by the map viewport: the parent should
+  // re-fit the map so every participant is visible again.
+  resetView: []
 }>()
 
 const modeFilter = ref('')
@@ -261,9 +264,17 @@ const displayedParticipants = computed(() => {
       p.longitude >= v.west && p.longitude <= v.east))
 })
 
+// The map viewport hides rows that are off-screen: the reset button also
+// appears in that case so the user can restore the full list.
+const isViewportFiltered = computed(() =>
+  props.viewport !== null &&
+  displayedParticipants.value.length < sortedParticipants.value.length)
+
 function resetFilters() {
   modeFilter.value = ''
   colFilters.value = { name: '', phone: '', email: '', address: '' }
+  if (isViewportFiltered.value)
+    emit('resetView')
 }
 
 watch(filteredParticipants, (newval) => {
@@ -290,7 +301,7 @@ function goSendMessage(token: string, name: string) {
       {{ $t('eventPage.participants.empty') }}
     </div>
     <div v-else>
-      <div v-if="hasActiveFilters" class="participant-table__filters">
+      <div v-if="hasActiveFilters || isViewportFiltered" class="participant-table__filters">
         <button @click="resetFilters" class="participant-table__reset" type="button">
           {{ $t('eventPage.participants.resetFilters') }}
         </button>

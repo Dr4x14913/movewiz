@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import PopUp from './PopUp.vue'
+// The legal notice is French-only (French law governs the site) and contains
+// '@' characters that the vue-i18n message compiler would misparse, so it is
+// imported as a plain HTML string instead of going through the locale files.
+import { legalBodyFr } from '../i18n/locales/_legalBodyFr'
 
 const popupType = ref<'contact' | 'legal' | null>(null)
 </script>
@@ -18,11 +22,25 @@ const popupType = ref<'contact' | 'legal' | null>(null)
   </footer>
 
   <PopUp
-    v-if="popupType"
-    :title="$t(`footer.${popupType}`)"
-    :message="$t(`footer.${popupType}Text`)"
+    v-if="popupType === 'contact'"
+    :title="$t('footer.contact')"
     @close="popupType = null"
-  />
+  >
+    <p class="popup__message">{{ $t('footer.contactText') }}</p>
+    <p class="contact-email">
+      <a href="mailto:contact@movewiz.fr">contact@movewiz.fr</a>
+    </p>
+  </PopUp>
+
+  <PopUp
+    v-if="popupType === 'legal'"
+    :title="$t('footer.legal')"
+    wide
+    @close="popupType = null"
+  >
+    <!-- Content comes from a trusted, in-repo string (mentionslegales.odt) -->
+    <div class="legal-body" v-html="legalBodyFr" />
+  </PopUp>
 </template>
 
 <style scoped>
@@ -55,6 +73,58 @@ const popupType = ref<'contact' | 'legal' | null>(null)
 }
 
 .footer__link:hover {
+  color: var(--color-text-dark);
+}
+
+.contact-email {
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.contact-email a {
+  color: var(--color-primary-green);
+  text-decoration: underline;
+}
+
+.contact-email a:hover {
+  color: var(--color-text-dark);
+}
+
+/* Long-form legal notice inside the pop-up body */
+.legal-body {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-text-dark);
+  text-align: left;
+}
+
+.legal-body :deep(h4) {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--color-text-dark);
+  margin: 1rem 0 0.35rem;
+}
+
+.legal-body :deep(h4:first-child) {
+  margin-top: 0;
+}
+
+.legal-body :deep(p) {
+  margin: 0 0 0.6rem;
+}
+
+.legal-body :deep(ul) {
+  margin: 0 0 0.6rem;
+  padding-left: 1.25rem;
+}
+
+.legal-body :deep(a) {
+  color: var(--color-primary-green);
+  text-decoration: underline;
+}
+
+.legal-body :deep(a:hover) {
   color: var(--color-text-dark);
 }
 </style>

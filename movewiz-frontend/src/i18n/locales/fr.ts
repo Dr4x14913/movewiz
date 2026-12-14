@@ -7,7 +7,7 @@ export default {
   hero: {
     title: 'MoveWiz',
     tagline: 'Le covoiturage événementiel en 3 clics !',
-    description: 'Finie la réunion, la formation et les fêtes entre amis où des participants se retrouvant sur le lieu de l\'événement se disent :',
+    description: 'Fini la réunion, la formation et les fêtes entre amis où des participants se retrouvant sur le lieu de l\'événement se disent :',
     quote: 'Si j\'avais su que tu venais, on aurait pu venir ensemble !',
     privacy: 'Ici on partage tes trajets pas tes données\u00A0!',
     getStarted: 'Commencer',
@@ -209,7 +209,7 @@ export default {
   },
   registerParticipant: {
     toggle: 'S\'inscrire à cet événement',
-    toggleWithName: 'S\'inscrire à {name}',
+    toggleWithName: 'S\'inscrire au covoiturage pour {name}',
     submit: 'S\'inscrire',
     confirm: {
       title: 'Confirmer votre inscription',
@@ -225,7 +225,7 @@ export default {
     },
     details: {
       title: 'Détails',
-      mode: 'Mode',
+      mode: 'Conducteur/Passager',
       driver: 'Conducteur',
       passenger: 'Passager',
       both: 'Conducteur ou passager',
@@ -243,6 +243,7 @@ export default {
       errorTitle: 'Échec de l\'inscription',
       errorDefault: 'Une erreur est survenue. Veuillez réessayer.',
       tooManyRequests: 'Trop de messages envoyés. Veuillez patienter avant de réessayer.',
+      errorEmailExists: 'Email déjà enregistré',
       errorMissingLocation: "L'adresse que vous avez saisie n'a pas pu être reconnue. Veuillez la retaper ou la sélectionner parmi les suggestions.",
     },
   },
@@ -267,9 +268,8 @@ export default {
   },
   footer: {
     contact: 'Contact',
-    contactText: 'Pour toute question ou assistance, veuillez nous contacter par email : contact (at) movewiz (point) fr',
+    contactText: 'Pour toute question ou assistance, veuillez nous contacter par email :',
     legal: 'Mentions légales',
-    legalText: 'MoveWiz est une plateforme de covoiturage. Les utilisateurs sont responsables de l\'exactitude des informations qu\'ils fournissent.',
     clickHint: 'Cliquez pour les infos contact & légales',
   },
 }
