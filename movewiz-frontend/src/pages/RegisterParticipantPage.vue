@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Card from '../components/Card.vue'
 import RegisterParticipant from '../components/RegisterParticipant.vue'
@@ -13,6 +13,15 @@ const props = defineProps<{
 }>()
 
 const eventName = ref('')
+
+// The registration form is long: when navigating here the browser may keep
+// the previous scroll position, showing the bottom of the form. Bring the
+// beginning of the form into view.
+onMounted(() => {
+  nextTick(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  })
+})
 
 onMounted(async () => {
   if (!props.token) return

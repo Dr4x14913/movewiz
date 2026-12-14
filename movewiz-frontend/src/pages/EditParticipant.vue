@@ -16,7 +16,7 @@ enum FormResponse {
   None,
 }
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const props = defineProps<{
   token?: string
@@ -163,6 +163,7 @@ async function saveParticipant() {
         address: effectiveAddress,
         notifyMe: notifyMe.value,
         showEmail: !hideEmail.value,
+        language: locale.value,
       }),
     })
 

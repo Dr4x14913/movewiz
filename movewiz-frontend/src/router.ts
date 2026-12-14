@@ -22,4 +22,9 @@ const routes = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
+  // Long pages (forms, participant lists) can leave the browser at a deep
+  // scroll position; every navigation starts at the top of the page.
+  scrollBehavior() {
+    return { top: 0 }
+  },
 })

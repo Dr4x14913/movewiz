@@ -39,7 +39,8 @@ const turnstileToken = ref('')
 
 const phoneNumber = ref('')
 const comments = ref('')
-const notifyMe = ref(false)
+// "Notify me of new registrations" is checked by default.
+const notifyMe = ref(true)
 const lat = ref<number | null>(null)
 const long_ = ref<number | null>(null)
 const address = ref('')
@@ -62,7 +63,7 @@ function clearForm() {
   hideEmail.value = false
   phoneNumber.value = ''
   comments.value = ''
-  notifyMe.value = false
+  notifyMe.value = true
   lat.value = null
   long_.value = null
   address.value = ''
@@ -250,6 +251,10 @@ function onSuccessConfirm() {
           <div class="form__field">
             <label for="reg-email">{{ $t('registerParticipant.contact.email') }} <span class="form__required">*</span></label>
             <input id="reg-email" type="email" v-model="email" required />
+            <label class="form__checkbox">
+              <input type="checkbox" v-model="hideEmail" />
+              {{ $t('registerParticipant.details.hideEmail') }}
+            </label>
           </div>
 
           <div class="form__field">
@@ -272,11 +277,6 @@ function onSuccessConfirm() {
           </div>
 
           <div class="form__checkboxes form__field--full">
-            <label class="form__checkbox">
-              <input type="checkbox" v-model="hideEmail" />
-              {{ $t('registerParticipant.details.hideEmail') }}
-            </label>
-
             <label class="form__checkbox">
               <input type="checkbox" v-model="notifyMe" />
               {{ $t('registerParticipant.details.notifyMe') }}

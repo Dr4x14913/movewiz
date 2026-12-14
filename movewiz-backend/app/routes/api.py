@@ -29,6 +29,102 @@ EDITABLE_PARTICIPANT_FIELDS = {
 # Roles a participant can pick at registration / in the edit form.
 VALID_MODES = ('driver', 'passenger', 'both')
 
+# Label keys used in the edit-recap email, per event field.
+EVENT_UPDATE_FIELD_LABELS = {
+    'eventName': 'labelEventName',
+    'email': 'labelEmail',
+    'address': 'labelAddress',
+    'comments': 'labelComments',
+}
+
+
+def _build_event_change_rows(event_before, updates, lang, t):
+    """Build the before/after recap rows for the edit-recap email.
+
+    ``event_before`` holds the values captured before the update was applied;
+    ``updates`` holds the new (already validated) values. Fields whose value
+    did not change are skipped. ``firstName``/``lastName`` are shown as a
+    single "Contact" row and ``datePicker`` as a single "Date" row; raw
+    coordinate changes alone do not produce a row (they move the pin on the
+    map without changing any displayed value).
+    """
+    no_value = t['noValue']
+
+    def display(value):
+        if value is None or value == '':
+            return no_value
+        return str(value)
+
+    rows = []
+
+    contact_before = f'{event_before.firstName or ""} {event_before.lastName or ""}'.strip()
+    contact_after = f'{updates.get("firstName", event_before.firstName) or ""} {updates.get("lastName", event_before.lastName) or ""}'.strip()
+    if contact_before != contact_after:
+        rows.append({'label': t['labelContact'],
+                     'oldValue': contact_before or no_value,
+                     'newValue': contact_after or no_value})
+
+    before_date = format_date(lang, event_before.datePicker)
+    after_date = format_date(lang, updates.get('datePicker', event_before.datePicker))
+    if before_date != after_date:
+        rows.append({'label': t['labelDate'], 'oldValue': before_date, 'newValue': after_date})
+
+    for field, label_key in EVENT_UPDATE_FIELD_LABELS.items():
+        if field not in updates:
+            continue
+        old_value = getattr(event_before, field) or ''
+        new_value = updates[field] or ''
+        if old_value == new_value:
+            continue
+        rows.append({'label': t[label_key],
+                     'oldValue': display(old_value),
+                     'newValue': display(new_value)})
+
+    return rows
+
+
+def _build_participant_change_rows(before, updates, lang, t):
+    """Build the before/after recap rows for the registration-edit email.
+
+    ``before`` maps the participant fields captured before the update to
+    their old values; ``updates`` holds the new (already validated) values.
+    Fields whose value did not change are skipped, and raw coordinate changes
+    alone produce no row (they move the pin without changing displayed
+    values).
+    """
+    no_value = t['noValue']
+    mode_labels = get_locale(lang)['mode']
+
+    rows = []
+
+    if 'firstName' in updates or 'lastName' in updates:
+        old_name = f'{before["firstName"] or ""} {before["lastName"] or ""}'.strip()
+        new_name = f'{updates.get("firstName", before["firstName"]) or ""} {updates.get("lastName", before["lastName"]) or ""}'.strip()
+        if old_name != new_name:
+            rows.append({'label': f'{t["labelFirstName"]} {t["labelLastName"]}',
+                         'oldValue': old_name or no_value,
+                         'newValue': new_name or no_value})
+
+    if 'mode' in updates and before['mode'] != updates['mode']:
+        rows.append({'label': t['labelRole'],
+                     'oldValue': mode_labels[before['mode']],
+                     'newValue': mode_labels[updates['mode']]})
+
+    for field, label_key in (('address', 'labelAddress'),
+                             ('phoneNumber', 'labelPhone'),
+                             ('comments', 'labelComments')):
+        if field not in updates:
+            continue
+        old_value = before[field] or ''
+        new_value = updates[field] or ''
+        if old_value == new_value:
+            continue
+        rows.append({'label': t[label_key],
+                     'oldValue': old_value or no_value,
+                     'newValue': new_value or no_value})
+
+    return rows
+
 
 def _active_event_by_token(token, token_type='readToken'):
     """Look up an event by token, ignoring deleted (active=0) events."""
@@ -469,6 +565,9 @@ def edit_event():
               type: number
             comments:
               type: string
+            language:
+              type: string
+              description: Locale of the organizer; sending it triggers the change-recap email to the organizer
     responses:
       200:
         description: Event updated
@@ -492,10 +591,41 @@ def edit_event():
         return jsonify({'error': 'No fields to update'}), 400
     if errors:
         return jsonify({'error': f'Invalid fields: {", ".join(sorted(errors))}'}), 400
+
+    # The organizer asked to receive a recap of the changes (language is the
+    # locale chosen in the edit form); capture the previous values and the
+    # request language before the update is applied.
+    send_recap = data.get('language') is not None
+    event_before = event
+    if send_recap:
+        event_before = Event(**{
+            column.name: getattr(event, column.name)
+            for column in Event.__table__.columns
+        })
+
     for key, value in updates.items():
         setattr(event, key, value)
 
     db.session.commit()
+
+    if send_recap and event.email:
+        lang = normalize_lang(data.get('language'))
+        update_strings = strings(lang, 'event_update')
+        change_rows = _build_event_change_rows(event_before, updates, lang, update_strings)
+        if change_rows:
+            public_url = _frontend_url('/event', event.readToken)
+            private_url = _frontend_url('/edit', event.editToken)
+            html = render_template('event_update.html',
+                t=update_strings,
+                lang=lang,
+                # The intro is rendered with |safe (it embeds bold markup),
+                # so the interpolated value is escaped here.
+                intro=update_strings['intro'].format(eventName=escape(event.eventName)),
+                changeRows=change_rows,
+                publicUrl=public_url,
+                privateUrl=private_url,
+            )
+            send_email_async(event.email, subject(lang, 'eventUpdated').format(event_name=event.eventName), html)
 
     data = event.to_dict()
     data.pop('readToken', None)
@@ -734,6 +864,10 @@ def register_participant():
         t=registered_strings,
         lang=lang,
         greeting=registered_strings['greeting'],
+        # Rendered escaped by the template; the greeting line is bold.
+        fullName=f'{first_name} {last_name}'.strip(),
+        firstName=first_name,
+        lastName=last_name,
         # The intro is rendered with |safe (it embeds bold markup around the
         # date), so every interpolated value is escaped here.
         intro=registered_strings['intro'].format(
@@ -806,6 +940,9 @@ def edit_participant():
               type: string
             notifyMe:
               type: boolean
+            language:
+              type: string
+              description: Locale of the participant; sending it triggers the change-recap email to the participant
     responses:
       200:
         description: Participant updated
@@ -825,10 +962,37 @@ def edit_participant():
     if errors:
         return jsonify({'error': f'Invalid fields: {", ".join(sorted(errors))}'}), 400
 
+    # The participant asked to receive a recap of the changes (language is
+    # the locale chosen in the edit form); capture the old values before the
+    # update is applied.
+    send_recap = data.get('language') is not None
+    before = {field: getattr(participant, field) for field in (
+        'firstName', 'lastName', 'mode', 'address', 'phoneNumber', 'comments')}
+
     for key, value in updates.items():
         setattr(participant, key, value)
 
     db.session.commit()
+
+    if send_recap:
+        event = participant.event
+        lang = normalize_lang(data.get('language'))
+        update_strings = strings(lang, 'participant_update')
+        change_rows = _build_participant_change_rows(before, updates, lang, update_strings)
+        if event and change_rows:
+            public_url = _frontend_url('/event', event.readToken)
+            edit_url = _frontend_url('/edit-participant', participant.editToken)
+            html = render_template('participant_update.html',
+                t=update_strings,
+                lang=lang,
+                # The intro is rendered with |safe (it embeds bold markup),
+                # so the interpolated value is escaped here.
+                intro=update_strings['intro'].format(eventName=escape(event.eventName)),
+                changeRows=change_rows,
+                url=public_url,
+                editUrl=edit_url,
+            )
+            send_email_async(participant.email, subject(lang, 'registrationUpdated').format(event_name=event.eventName), html)
 
     data_out = participant.to_dict()
     data_out.pop('editToken', None)
@@ -1074,7 +1238,9 @@ def contact_participant():
     html = render_template('contact.html',
         t=contact_strings,
         lang=lang,
-        intro=contact_strings['intro'].format(eventName=event_name),
+        # The intro is rendered with |safe (it embeds bold markup around the
+        # event name), so the interpolated value is escaped here.
+        intro=contact_strings['intro'].format(eventName=escape(event_name)),
         senderEmail=sender_email,
         message=message,
         url=event_url,

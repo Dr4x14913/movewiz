@@ -53,6 +53,10 @@ const props = withDefaults(defineProps<{
   mainMarkerPopup?: {
     name?: string
     date?: string
+    address?: string
+    organizerName?: string
+    organizerEmail?: string
+    organizerPhone?: string
     directions?: { url: string; label: string; newTab?: boolean }
   }
 }>(), {
@@ -126,6 +130,19 @@ function buildMainMarkerPopupHtml(): string {
     rows.push(`<div class="map-marker-popup__name">${escapeHtml(p.name)}</div>`)
   if (p?.date)
     rows.push(`<div class="map-marker-popup__row">${escapeHtml(p.date)}</div>`)
+  if (p?.address)
+    rows.push(`<div class="map-marker-popup__row">${escapeHtml(p.address)}</div>`)
+  // Organizer contact block, shown the same way as participant popups.
+  if (p?.organizerName || p?.organizerEmail || p?.organizerPhone) {
+    const contact: string[] = []
+    if (p.organizerName)
+      contact.push(escapeHtml(p.organizerName))
+    if (p.organizerEmail)
+      contact.push(escapeHtml(p.organizerEmail))
+    if (p.organizerPhone)
+      contact.push(escapeHtml(p.organizerPhone))
+    rows.push(`<div class="map-marker-popup__row">${contact.join('<br>')}</div>`)
+  }
   if (p?.directions) {
     const d = p.directions
     const targetAttrs = d.newTab ? ' target="_blank" rel="noopener noreferrer"' : ''

@@ -103,14 +103,18 @@ const isMobile = computed(() =>
   /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
 )
 
-// Event pin popup: name, date and a "Y aller" link (native maps app on
-// mobile via geo:, Google Maps in a new tab on desktop).
+// Event pin popup: name, date, address, organizer contact and a "Y aller"
+// link (native maps app on mobile via geo:, Google Maps in a new tab on
+// desktop).
 const mainMarkerPopup = computed(() => {
   const e = eventData.value
   if (!e) return undefined
   return {
     name: e.eventName,
     date: formatDate(e.datePicker),
+    address: e.address,
+    organizerName: [e.firstName, e.lastName].filter(Boolean).join(' ') || undefined,
+    organizerEmail: e.email || undefined,
     directions: isMobile.value
       ? { url: `geo:${e.latitude},${e.longitude}`, label: t('eventPage.directions'), newTab: false }
       : { url: `https://www.google.com/maps?q=${e.latitude},${e.longitude}`, label: t('eventPage.directions'), newTab: true },

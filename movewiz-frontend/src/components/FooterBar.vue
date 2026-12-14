@@ -93,29 +93,39 @@ const popupType = ref<'contact' | 'legal' | null>(null)
 /* Long-form legal notice inside the pop-up body */
 .legal-body {
   font-family: var(--font-body);
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: 0.9rem;
+  line-height: 1.7;
   color: var(--color-text-dark);
   text-align: left;
 }
 
+/* Each section starts after a thin separator, so the dense legal text is
+   easy to scan section by section */
 .legal-body :deep(h4) {
   font-family: var(--font-heading);
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   color: var(--color-text-dark);
-  margin: 1rem 0 0.35rem;
+  margin: 1.75rem 0 0.6rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-text-medium) 20%, transparent);
 }
 
 .legal-body :deep(h4:first-child) {
   margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
 
 .legal-body :deep(p) {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.9rem;
+}
+
+.legal-body :deep(p:last-child) {
+  margin-bottom: 0;
 }
 
 .legal-body :deep(ul) {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.9rem;
   padding-left: 1.25rem;
 }
 
