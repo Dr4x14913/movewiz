@@ -251,15 +251,28 @@ function onSuccessConfirm() {
           <div class="form__field">
             <label for="reg-email">{{ $t('registerParticipant.contact.email') }} <span class="form__required">*</span></label>
             <input id="reg-email" type="email" v-model="email" required />
+          </div>
+
+          <div class="form__checkboxes">
             <label class="form__checkbox">
               <input type="checkbox" v-model="hideEmail" />
               {{ $t('registerParticipant.details.hideEmail') }}
+            </label>
+
+            <label class="form__checkbox">
+              <input type="checkbox" v-model="notifyMe" />
+              {{ $t('registerParticipant.details.notifyMe') }}
             </label>
           </div>
 
           <div class="form__field">
             <label for="reg-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
             <input id="reg-phone" type="tel" v-model="phoneNumber" @input="onPhoneInput"/>
+          </div>
+
+          <div class="form__field form__field--tall">
+            <label for="reg-comments">{{ $t('registerParticipant.details.comments') }}</label>
+            <textarea id="reg-comments" v-model="comments" rows="4" :placeholder="$t('registerParticipant.details.commentsPlaceholder')"></textarea>
           </div>
 
           <div class="form__field">
@@ -269,18 +282,6 @@ function onSuccessConfirm() {
               <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
               <option value="both">{{ $t('registerParticipant.details.both') }}</option>
             </select>
-          </div>
-
-          <div class="form__field">
-            <label for="reg-comments">{{ $t('registerParticipant.details.comments') }}</label>
-            <textarea id="reg-comments" v-model="comments" rows="4" :placeholder="$t('registerParticipant.details.commentsPlaceholder')"></textarea>
-          </div>
-
-          <div class="form__checkboxes form__field--full">
-            <label class="form__checkbox">
-              <input type="checkbox" v-model="notifyMe" />
-              {{ $t('registerParticipant.details.notifyMe') }}
-            </label>
           </div>
 
           <div v-if="turnstileSiteKey" class="form__field form__field--full">
@@ -312,6 +313,15 @@ function onSuccessConfirm() {
 </template>
 
 <style scoped>
+/* The comments cell spans two grid rows so the tall textarea fits beside the phone */
+.form__field--tall {
+  grid-row: span 2;
+}
+
+.form__field--tall textarea {
+  flex: 1;
+}
+
 .register-summary {
   display: flex;
   flex-direction: column;
