@@ -352,6 +352,18 @@ function goToEvent() {
               <label for="edit-comments">{{ $t('registerParticipant.details.comments') }}</label>
               <textarea id="edit-comments" v-model="comments" rows="3" :placeholder="$t('registerParticipant.details.commentsPlaceholder')"></textarea>
             </div>
+
+            <div class="form__checkboxes">
+              <label class="form__checkbox">
+                <input type="checkbox" v-model="hideEmail" />
+                {{ $t('registerParticipant.details.hideEmail') }}
+              </label>
+
+              <label class="form__checkbox">
+                <input type="checkbox" v-model="notifyMe" />
+                {{ $t('registerParticipant.details.notifyMe') }}
+              </label>
+            </div>
           </div>
         </Card>
 
@@ -365,18 +377,6 @@ function goToEvent() {
             :height="'350px'"
             @location-selected="onLocationSelected"
           />
-
-          <div class="form__checkboxes">
-            <label class="form__checkbox">
-              <input type="checkbox" v-model="hideEmail" />
-              {{ $t('registerParticipant.details.hideEmail') }}
-            </label>
-
-            <label class="form__checkbox">
-              <input type="checkbox" v-model="notifyMe" />
-              {{ $t('registerParticipant.details.notifyMe') }}
-            </label>
-          </div>
         </Card>
       </CardRow>
       </FormLayout>

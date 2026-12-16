@@ -428,6 +428,11 @@ function onMapClick(e: L.LeafletMouseEvent) {
   }
 }
 
+// Pin and cluster icons are graphics extending ~20px around their anchor,
+// so an anchor exactly on the border still looks on-screen. The viewport is
+// padded by this many pixels on every side to keep such rows listed.
+const VIEWPORT_EDGE_PAD_PX = 16
+
 // Only emits when the bounds actually changed: refitting the map (props
 // change) fires moveend, and re-emitting identical bounds would bounce the
 // parent into an infinite marker → props → refit loop.
@@ -442,7 +447,18 @@ function emitViewportChanged() {
     return
   }
   const b = map.getBounds()
-  const next = { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }
+  const zoom = map.getZoom()
+  const swPixel = map.project(b.getSouthWest(), zoom)
+  const nePixel = map.project(b.getNorthEast(), zoom)
+  // Projected coordinates: x grows east, y grows south.
+  const paddedSw = map.unproject(L.point(swPixel.x - VIEWPORT_EDGE_PAD_PX, swPixel.y + VIEWPORT_EDGE_PAD_PX), zoom)
+  const paddedNe = map.unproject(L.point(nePixel.x + VIEWPORT_EDGE_PAD_PX, nePixel.y - VIEWPORT_EDGE_PAD_PX), zoom)
+  const next = {
+    south: Math.max(paddedSw.lat, -90),
+    west: paddedSw.lng,
+    north: Math.min(paddedNe.lat, 90),
+    east: paddedNe.lng,
+  }
   if (lastViewport &&
       lastViewport.south === next.south && lastViewport.west === next.west &&
       lastViewport.north === next.north && lastViewport.east === next.east)
@@ -451,6 +467,11 @@ function emitViewportChanged() {
   emit('viewport-changed', next)
 }
 
+// Leaflet does not track container size changes: without this, getBounds()
+// keeps using a stale size after a layout change (phone → desktop, window
+// resize) and the emitted viewport no longer matches the visible map.
+let resizeObserver: ResizeObserver | null = null
+
 function initializeMap() {
   if (!mapContainer.value) return
 
@@ -458,6 +479,10 @@ function initializeMap() {
   if (!innerEl) return
 
   map = L.map(innerEl).setView([props.lat, props.lng], props.zoom)
+
+  // invalidateSize fires moveend, which re-emits the corrected viewport.
+  resizeObserver = new ResizeObserver(() => map?.invalidateSize())
+  resizeObserver.observe(innerEl)
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
@@ -477,6 +502,10 @@ function initializeMap() {
 }
 
 function cleanupMap() {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
   if (map) {
     if (additionalMarkersLayer) {
       additionalMarkersLayer.clearLayers()
