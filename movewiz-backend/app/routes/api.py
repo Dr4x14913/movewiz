@@ -332,6 +332,8 @@ def create_event():
             # the event name), so the interpolated value is escaped here.
             intro=creation_strings['intro'].format(eventName=escape(event_name)),
             eventName=event_name,
+            organizerFirstName=first_name,
+            organizerLastName=last_name,
             eventAddress=address,
             eventDate=format_date(lang, date_picker),
             eventComments=comments,
@@ -516,6 +518,8 @@ def edit_event():
             # the event name), so the interpolated value is escaped here.
             intro=update_strings['intro'].format(eventName=escape(event.eventName)),
             eventName=event.eventName,
+            organizerFirstName=event.firstName,
+            organizerLastName=event.lastName,
             eventAddress=event.address,
             eventDate=format_date(lang, event.datePicker),
             eventComments=event.comments,
