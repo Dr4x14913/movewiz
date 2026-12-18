@@ -2,7 +2,6 @@
 import { ref, onMounted, nextTick, watch } from 'vue'
 import { api } from '../api'
 import Card from '../components/Card.vue'
-import CardRow from '../components/CardRow.vue'
 import LocationPicker from '../components/LocationPicker.vue'
 import PopUp from '../components/PopUp.vue'
 import FormLayout from '../components/FormLayout.vue'
@@ -315,8 +314,7 @@ function goToEvent() {
     </div>
 
     <template v-else>
-      <FormLayout :submitting="isSubmitting" :submit-label="t('editParticipant.submit')" @submit="submitForm">
-      <CardRow>
+      <FormLayout :submitting="isSubmitting" @submit="submitForm">
         <Card variant="borderless">
           <div class="form__row">
             <div class="form__field">
@@ -334,25 +332,6 @@ function goToEvent() {
               <input id="edit-email" type="email" v-model="email" disabled />
             </div>
 
-            <div class="form__field">
-              <label for="edit-mode">{{ $t('registerParticipant.details.mode') }}</label>
-              <select id="edit-mode" v-model="mode" required>
-                <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
-                <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
-                <option value="both">{{ $t('registerParticipant.details.both') }}</option>
-              </select>
-            </div>
-
-            <div class="form__field">
-              <label for="edit-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
-              <input id="edit-phone" type="tel" v-model="phoneNumber" @input="onPhoneInput"/>
-            </div>
-
-            <div class="form__field">
-              <label for="edit-comments">{{ $t('registerParticipant.details.comments') }}</label>
-              <textarea id="edit-comments" v-model="comments" rows="3" :placeholder="$t('registerParticipant.details.commentsPlaceholder')"></textarea>
-            </div>
-
             <div class="form__checkboxes">
               <label class="form__checkbox">
                 <input type="checkbox" v-model="hideEmail" />
@@ -363,6 +342,25 @@ function goToEvent() {
                 <input type="checkbox" v-model="notifyMe" />
                 {{ $t('registerParticipant.details.notifyMe') }}
               </label>
+            </div>
+
+            <div class="form__field">
+              <label for="edit-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
+              <input id="edit-phone" type="tel" v-model="phoneNumber" @input="onPhoneInput"/>
+            </div>
+
+            <div class="form__field form__field--tall">
+              <label for="edit-comments">{{ $t('registerParticipant.details.comments') }}</label>
+              <textarea id="edit-comments" v-model="comments" rows="4" :placeholder="$t('registerParticipant.details.commentsPlaceholder')"></textarea>
+            </div>
+
+            <div class="form__field">
+              <label for="edit-mode">{{ $t('registerParticipant.details.mode') }}</label>
+              <select id="edit-mode" v-model="mode" required>
+                <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
+                <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
+                <option value="both">{{ $t('registerParticipant.details.both') }}</option>
+              </select>
             </div>
           </div>
         </Card>
@@ -378,18 +376,18 @@ function goToEvent() {
             @location-selected="onLocationSelected"
           />
         </Card>
-      </CardRow>
-      </FormLayout>
 
-      <div class="edit-participant__actions">
-        <button class="btn-accent edit-participant__delete-btn" type="button" @click="showDeleteConfirm = true">
-          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-          {{ $t('editParticipant.delete') }}
-        </button>
-        <button class="btn-secondary edit-participant__cancel-btn" type="button" @click="cancelEdits">
-          {{ $t('editParticipant.cancel') }}
-        </button>
-      </div>
+        <template #actions>
+          <button class="btn-primary" type="submit" :disabled="isSubmitting">{{ $t('editParticipant.submit') }}</button>
+          <button class="btn-accent edit-participant__delete-btn" type="button" :disabled="isSubmitting" @click="showDeleteConfirm = true">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            {{ $t('editParticipant.delete') }}
+          </button>
+          <button class="btn-secondary edit-participant__cancel-btn" type="button" :disabled="isSubmitting" @click="cancelEdits">
+            {{ $t('editParticipant.cancel') }}
+          </button>
+        </template>
+      </FormLayout>
     </template>
   </div>
 </template>
@@ -397,6 +395,15 @@ function goToEvent() {
 <style scoped>
 /* row/field/checkbox styles live in assets/main.css (.form__row, .form__field,
    .form__checkboxes, .form__checkbox) */
+
+/* The comments cell spans two grid rows so the tall textarea fits beside the phone */
+.form__field--tall {
+  grid-row: span 2;
+}
+
+.form__field--tall textarea {
+  flex: 1;
+}
 
 .edit-participant h1 {
   color: var(--color-primary-green);
@@ -415,13 +422,6 @@ function goToEvent() {
 
 .edit-participant__btn {
   margin-top: 1rem;
-}
-
-.edit-participant__actions {
-  display: flex;
-  justify-content: flex-start;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
 }
 
 .edit-participant__delete-btn {

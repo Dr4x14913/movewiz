@@ -156,13 +156,17 @@ def _validate_participant_updates(data):
     return updates, errors
 
 
-def _participant_from_request(data):
+def _participant_from_request(data, allow_organizer=True):
     """Resolve the participant a mutation targets from the request body.
 
-    Two authorization paths are supported:
+    Two authorization paths are supported when allow_organizer is True:
     - editToken only: the participant acts on their own registration.
     - editToken + participantId: the token is the event edit token and the
       organizer acts on the participant with that id in the same event.
+
+    When allow_organizer is False (participant field edits), only the
+    participant's own editToken is accepted: the organizer can delete
+    participants but cannot modify their fields.
 
     Returns (participant, error_response); exactly one is not None.
     """
@@ -172,6 +176,8 @@ def _participant_from_request(data):
 
     participant_id = data.get('participantId')
     if participant_id is not None:
+        if not allow_organizer:
+            return None, (jsonify({'error': 'Invalid participantId'}), 400)
         try:
             participant_id = int(participant_id)
         except (TypeError, ValueError):
@@ -792,11 +798,9 @@ def register_participant():
 def edit_participant():
     """Update participant fields
 
-    Two authorization paths:
-    - editToken: the participant edit token generated during registration
-      (the participant edits their own registration).
-    - editToken + participantId: the event edit token (the event organizer
-      edits any participant of that event).
+    Authorization: the participant's own editToken only. The event organizer
+    cannot modify a participant's fields through this route (they can only
+    delete participants via /api/deleteParticipant).
 
     ---
     tags:
@@ -812,10 +816,7 @@ def edit_participant():
           properties:
             editToken:
               type: string
-              description: Participant edit token, or event edit token when participantId is given
-            participantId:
-              type: integer
-              description: Id of the participant to update; requires the event edit token
+              description: Participant edit token
             firstName:
               type: string
             lastName:
@@ -848,12 +849,12 @@ def edit_participant():
       200:
         description: Participant updated
       400:
-        description: Edit token missing / invalid participantId / no fields to update / invalid field values
+        description: Edit token missing / no fields to update / invalid field values
       404:
-        description: Participant or event not found
+        description: Participant not found
     """
     data = request.get_json(silent=True) or {}
-    participant, error = _participant_from_request(data)
+    participant, error = _participant_from_request(data, allow_organizer=False)
     if error:
         return error
 
@@ -1098,6 +1099,8 @@ def contact_participant():
             senderEmail:
               type: string
               format: email
+            senderName:
+              type: string
             message:
               type: string
     responses:
@@ -1125,6 +1128,9 @@ def contact_participant():
     if not _validate_email(sender_email):
         return jsonify({'error': 'Invalid email'}), 400
 
+    sender_name = (data.get('senderName') or '').strip()
+    sender_display = f'{sender_name} ({sender_email})' if sender_name else sender_email
+
     contact_token = data.get('contactToken')
     turnstile_token = data.get('turnstileToken')
 
@@ -1148,7 +1154,7 @@ def contact_participant():
         # The intro is rendered with |safe (it embeds bold markup around the
         # event name), so the interpolated value is escaped here.
         intro=contact_strings['intro'].format(eventName=escape(event_name)),
-        senderEmail=sender_email,
+        senderEmail=sender_display,
         message=message,
         url=event_url,
     )

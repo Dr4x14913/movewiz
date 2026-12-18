@@ -22,6 +22,7 @@ const isSubmitting = ref(false)
 const showConfirm = ref(false)
 const successReadUrl = ref('')
 const successWriteUrl = ref('')
+const successEmailSent = ref(false)
 const summary = ref<EventFormValues | null>(null)
 
 // First step: validate the location, then show the confirmation popup.
@@ -83,6 +84,7 @@ async function createEvent() {
       const resp = await response.json()
       successReadUrl.value = resp.readUrl
       successWriteUrl.value = resp.writeUrl
+      successEmailSent.value = !!values.email?.trim()
       form_resp.value = FormResponse.Success
     }
   } finally {
@@ -123,6 +125,7 @@ function goHome() {
         </p>
       </div>
       <p class="create-event__disclaimer">{{ $t('createEvent.popup.linksDisclaimer') }}</p>
+      <p v-if="successEmailSent" class="create-event__disclaimer">{{ $t('common.checkSpamWarning') }}</p>
       <template #actions>
         <button class="btn-primary" type="button" @click="goHome()">{{ $t('eventPage.goHome') }}</button>
       </template>

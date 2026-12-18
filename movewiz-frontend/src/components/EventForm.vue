@@ -134,7 +134,7 @@ defineExpose({ hasLocation, getValues, reset: applyInitial, resetTurnstile })
 
         <div class="form__field">
           <label for="date">{{ $t('createEvent.details.date') }} <span class="form__required">*</span></label>
-          <DateInput id="date" v-model="date" required />
+          <DateInput id="date" v-model="date" required minDate="today" />
         </div>
 
         <div class="form__field form__field--full event-form__names">

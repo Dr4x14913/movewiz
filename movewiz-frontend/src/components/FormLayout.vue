@@ -71,7 +71,12 @@ defineEmits<{
 }
 
 .form-layout__actions {
-  text-align: center;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
   padding-top: 0.5rem;
   animation: formLayoutFadeIn 0.6s ease-out 0.2s both;
 }

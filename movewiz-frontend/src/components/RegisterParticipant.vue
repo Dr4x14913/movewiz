@@ -226,7 +226,9 @@ function onSuccessConfirm() {
     <PopUp :title="t('registerParticipant.popup.errorTitle')" :message="form_resp_msg" type='error' @close='onPopupClose' />
   </div>
   <div v-if="form_resp == FormResponse.Success">
-    <PopUp :title="t('registerParticipant.popup.successTitle')" :message="form_resp_msg" type='success' @close='onPopupClose'>
+    <PopUp :title="t('registerParticipant.popup.successTitle')" type='success' @close='onPopupClose'>
+      <p class="popup__message">{{ form_resp_msg }}</p>
+      <p class="popup__message">{{ $t('common.checkSpamWarning') }}</p>
       <template #actions>
         <button class="btn-primary" type="button" @click="onSuccessConfirm">{{ $t('common.ok') }}</button>
       </template>

@@ -38,7 +38,6 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   filtered: [participants: Participant[]]
-  edit: [participant: Participant]
   remove: [participant: Participant]
   // The rendered list is restricted by the map viewport: the parent should
   // re-fit the map so every participant is visible again.
@@ -406,15 +405,6 @@ function goSendMessage(token: string, name: string) {
           </td>
           <td v-if="admin" class="participant-table__actions">
             <button
-              class="participant-table__action-btn participant-table__action-btn--edit"
-              type="button"
-              :title="$t('editEvent.participants.edit')"
-              :aria-label="$t('editEvent.participants.edit')"
-              @click="emit('edit', p)"
-            >
-              <i class="fa-solid fa-pen" aria-hidden="true"></i>
-            </button>
-            <button
               class="participant-table__action-btn participant-table__action-btn--delete"
               type="button"
               :title="$t('editEvent.participants.delete')"
@@ -734,11 +724,6 @@ function goSendMessage(token: string, name: string) {
   font-size: 0.95rem;
   color: var(--color-text-medium);
   transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.participant-table__action-btn--edit:hover {
-  background: var(--color-hover-bg);
-  color: var(--color-primary-green);
 }
 
 .participant-table__action-btn--delete:hover {

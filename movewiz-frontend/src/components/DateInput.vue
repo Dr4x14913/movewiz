@@ -11,6 +11,7 @@ const props = defineProps<{
   modelValue: string
   id?: string
   required?: boolean
+  minDate?: string
 }>()
 
 const emit = defineEmits<{
@@ -39,6 +40,7 @@ onMounted(() => {
     altInput: true,
     altFormat: ALT_FORMATS[locale.value] || 'm/d/Y',
     locale: locale.value === 'fr' ? French : undefined,
+    minDate: props.minDate,
     defaultDate: props.modelValue ? parseISODate(props.modelValue) : undefined,
     onChange: (_dates, dateStr) => emit('update:modelValue', dateStr),
   })

@@ -7,7 +7,6 @@ import FormLayout from '../components/FormLayout.vue'
 import EventForm, { type EventFormValues } from '../components/EventForm.vue'
 import EventSummary from '../components/EventSummary.vue'
 import ParticipantTable from '../components/ParticipantTable.vue'
-import { sanitizePhone } from '../phone'
 import { useI18n } from 'vue-i18n'
 import { router } from '../router'
 
@@ -27,6 +26,7 @@ const isLoading = ref(true)
 const isErrored = ref(false)
 const form_resp = ref(FormResponse.None)
 const form_resp_msg = ref('')
+const successEmailSent = ref(false)
 const isSubmitting = ref(false)
 const showConfirm = ref(false)
 const summary = ref<EventFormValues | null>(null)
@@ -54,17 +54,6 @@ interface AdminParticipant {
 }
 
 const adminParticipants = ref<AdminParticipant[]>([])
-const adminEdit = ref<AdminParticipant | null>(null)
-const adminEditForm = ref({
-  firstName: '',
-  lastName: '',
-  email: '',
-  mode: 'passenger',
-  phoneNumber: '',
-  comments: '',
-  showEmail: true,
-  notifyMe: false,
-})
 const adminDeleteTarget = ref<AdminParticipant | null>(null)
 const adminSaving = ref(false)
 const adminPopup = ref<{ type: 'success' | 'error'; msg: string } | null>(null)
@@ -177,6 +166,7 @@ async function saveEvent() {
       showConfirm.value = false
       form_resp.value = FormResponse.Success
       form_resp_msg.value = t('editEvent.popup.successDesc')
+      successEmailSent.value = !!values.email?.trim()
     }
   } finally {
     isSubmitting.value = false
@@ -243,67 +233,6 @@ async function fetchAdminParticipants() {
   }
 }
 
-function openAdminEdit(p: AdminParticipant) {
-  adminEdit.value = p
-  adminEditForm.value = {
-    firstName: p.firstName,
-    lastName: p.lastName,
-    email: p.email || '',
-    mode: p.mode || 'passenger',
-    phoneNumber: sanitizePhone(p.phoneNumber || ''),
-    comments: p.comments || '',
-    showEmail: p.showEmail !== false,
-    notifyMe: p.notifyMe || false,
-  }
-}
-
-function onAdminPhoneInput(event: Event) {
-  const input = event.target as HTMLInputElement
-  const cleaned = sanitizePhone(input.value)
-  if (cleaned !== input.value) {
-    input.value = cleaned
-  }
-  adminEditForm.value.phoneNumber = cleaned
-}
-
-async function saveAdminEdit() {
-  const target = adminEdit.value
-  if (!target) return
-  adminSaving.value = true
-  try {
-    const response = await api('/api/editParticipant', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        editToken: props.token,
-        participantId: target.id,
-        email: adminEditForm.value.email,
-        firstName: adminEditForm.value.firstName,
-        lastName: adminEditForm.value.lastName,
-        mode: adminEditForm.value.mode,
-        phoneNumber: adminEditForm.value.phoneNumber,
-        comments: adminEditForm.value.comments,
-        latitude: target.latitude,
-        longitude: target.longitude,
-        address: target.address,
-        notifyMe: adminEditForm.value.notifyMe,
-        showEmail: adminEditForm.value.showEmail,
-      }),
-    })
-    if (!response.ok) {
-      adminPopup.value = { type: 'error', msg: t('editEvent.popup.errorDefault') }
-      return
-    }
-    adminEdit.value = null
-    adminPopup.value = { type: 'success', msg: t('editEvent.participants.saveSuccess') }
-    fetchAdminParticipants()
-  } finally {
-    adminSaving.value = false
-  }
-}
-
 async function confirmAdminDelete() {
   const target = adminDeleteTarget.value
   if (!target) return
@@ -322,7 +251,6 @@ async function confirmAdminDelete() {
       return
     }
     adminDeleteTarget.value = null
-    adminPopup.value = { type: 'success', msg: t('editEvent.participants.deleteSuccess') }
     fetchAdminParticipants()
   } finally {
     adminSaving.value = false
@@ -351,7 +279,9 @@ function goToEvent() {
     <PopUp :title="t('editEvent.popup.errorTitle')" :message="form_resp_msg" type="error" @close="onPopupClose" />
   </div>
   <div v-if="form_resp == FormResponse.Success">
-    <PopUp :title="t('editEvent.popup.successTitle')" :message="form_resp_msg" type="success" @close="onPopupClose">
+    <PopUp :title="t('editEvent.popup.successTitle')" type="success" @close="onPopupClose">
+      <p class="popup__message">{{ form_resp_msg }}</p>
+      <p v-if="successEmailSent" class="popup__message">{{ $t('common.checkSpamWarning') }}</p>
       <template #actions>
         <button v-if="readUrl" class="btn-primary" type="button" @click="goToEvent()">{{ $t('eventPage.access.btn') }}</button>
         <button v-else class="btn-primary" type="button" @click="goHome()">{{ $t('eventPage.goHome') }}</button>
@@ -385,54 +315,6 @@ function goToEvent() {
   </div>
   <div v-if="adminPopup">
     <PopUp :title="adminPopup.type === 'success' ? '' : t('editEvent.popup.errorTitle')" :message="adminPopup.msg" :type="adminPopup.type" @close="adminPopup = null" />
-  </div>
-  <div v-if="adminEdit">
-    <PopUp :title="t('editEvent.participants.editTitle')" @close="adminEdit = null">
-      <div class="form__row">
-        <div class="form__field">
-          <label for="admin-participant-first-name">{{ $t('registerParticipant.contact.firstName') }}</label>
-          <input id="admin-participant-first-name" type="text" v-model="adminEditForm.firstName" />
-        </div>
-        <div class="form__field">
-          <label for="admin-participant-last-name">{{ $t('registerParticipant.contact.lastName') }}</label>
-          <input id="admin-participant-last-name" type="text" v-model="adminEditForm.lastName" />
-        </div>
-        <div class="form__field">
-          <label for="admin-participant-email">{{ $t('registerParticipant.contact.email') }}</label>
-          <input id="admin-participant-email" type="email" v-model="adminEditForm.email" />
-        </div>
-        <div class="form__field">
-          <label for="admin-participant-mode">{{ $t('registerParticipant.details.mode') }}</label>
-          <select id="admin-participant-mode" v-model="adminEditForm.mode">
-            <option value="passenger">{{ $t('registerParticipant.details.passenger') }}</option>
-            <option value="driver">{{ $t('registerParticipant.details.driver') }}</option>
-            <option value="both">{{ $t('registerParticipant.details.both') }}</option>
-          </select>
-        </div>
-        <div class="form__field">
-          <label for="admin-participant-phone">{{ $t('registerParticipant.details.phoneNumber') }}</label>
-          <input id="admin-participant-phone" type="tel" v-model="adminEditForm.phoneNumber" @input="onAdminPhoneInput" />
-        </div>
-        <div class="form__field form__field--full">
-          <label for="admin-participant-comments">{{ $t('registerParticipant.details.comments') }}</label>
-          <textarea id="admin-participant-comments" v-model="adminEditForm.comments" rows="3"></textarea>
-        </div>
-      </div>
-      <div class="form__checkboxes">
-        <label class="form__checkbox">
-          <input type="checkbox" v-model="adminEditForm.showEmail" />
-          {{ $t('registerParticipant.details.showEmailLabel') }}
-        </label>
-        <label class="form__checkbox">
-          <input type="checkbox" v-model="adminEditForm.notifyMe" />
-          {{ $t('registerParticipant.details.notifyMe') }}
-        </label>
-      </div>
-      <template #actions>
-        <button class="btn-secondary" type="button" @click="adminEdit = null">{{ $t('editEvent.cancel') }}</button>
-        <button class="btn-primary" type="button" :disabled="adminSaving" @click="saveAdminEdit">{{ $t('editEvent.participants.save') }}</button>
-      </template>
-    </PopUp>
   </div>
   <div v-if="adminDeleteTarget">
     <PopUp :title="t('editEvent.participants.confirmDeleteTitle')" type="error" @close="adminDeleteTarget = null">
@@ -479,7 +361,6 @@ function goToEvent() {
       <ParticipantTable
         :participants="adminParticipants"
         admin
-        @edit="openAdminEdit"
         @remove="adminDeleteTarget = $event"
       />
     </Card>

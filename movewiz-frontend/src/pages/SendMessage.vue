@@ -22,6 +22,7 @@ const props = defineProps<{
   name?: string
 }>()
 
+const senderName = ref('')
 const senderEmail = ref('')
 const message = ref('')
 const turnstileSiteKey: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
@@ -53,6 +54,7 @@ async function submitForm() {
       body: JSON.stringify({
         contactToken: props.token,
         turnstileToken: turnstileToken.value || turnstileWidget.value?.getResponse() || '',
+        senderName: senderName.value,
         senderEmail: senderEmail.value,
         message: message.value,
         language: locale.value,
@@ -96,7 +98,9 @@ function goBack() {
     <PopUp :title="t('sendMessage.popup.errorTitle')" :message="form_resp_msg" type="error" @close="onPopupClose" />
   </div>
   <div v-if="form_resp == FormResponse.Success">
-    <PopUp :title="t('sendMessage.popup.successTitle')" :message="form_resp_msg" type="success" @close="onPopupClose">
+    <PopUp :title="t('sendMessage.popup.successTitle')" type="success" @close="onPopupClose">
+      <p class="popup__message">{{ form_resp_msg }}</p>
+      <p class="popup__message">{{ $t('common.checkSpamWarning') }}</p>
       <template #actions>
         <button class="btn-primary" type="button" @click="goBack()">{{ $t('common.ok') }}</button>
       </template>
@@ -109,6 +113,11 @@ function goBack() {
       <CardRow>
         <Card variant="borderless"">
           <div class="form__row">
+            <div class="form__field">
+              <label for="sender-name">{{ $t('sendMessage.senderName') }}</label>
+              <input id="sender-name" type="text" v-model="senderName" />
+            </div>
+
             <div class="form__field">
               <label for="sender-email">{{ $t('sendMessage.senderEmail') }} <span class="form__required">*</span></label>
               <input id="sender-email" type="email" v-model="senderEmail" required />
