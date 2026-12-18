@@ -95,7 +95,7 @@ export default {
       resetFilters: 'Réinitialiser les filtres',
       table: {
         name: 'Nom',
-        mode: 'Mode',
+        mode: 'Rôle',
         phone: 'Téléphone',
         email: 'E-mail',
         address: 'Adresse',
@@ -225,7 +225,7 @@ export default {
     },
     details: {
       title: 'Détails',
-      mode: 'Conducteur/Passager',
+      mode: 'Rôle',
       driver: 'Conducteur',
       passenger: 'Passager',
       both: 'Conducteur ou passager',

@@ -53,11 +53,13 @@ def verify_turnstile(token):
     return bool(result.get('success'))
 
 
-def send_email(to, subject, html):
+def send_email(to, subject, html, reply_to=None):
     msg = MIMEMultipart('alternative')
     msg['From'] = Config.SMTP_FROM
     msg['To'] = to
     msg['Subject'] = subject
+    if reply_to:
+        msg['Reply-To'] = reply_to
     msg.attach(MIMEText(html, 'html'))
 
     try:
@@ -79,9 +81,9 @@ def send_email(to, subject, html):
         logger.info("Sending email successful")
 
 
-def send_email_async(to, subject, html):
+def send_email_async(to, subject, html, reply_to=None):
     """Send an email in a background thread (does not block the request)."""
-    email_executor.submit(send_email, to, subject, html)
+    email_executor.submit(send_email, to, subject, html, reply_to)
 
 
 def notify_all(event_id, owner_email, subject, data, template, exclude_id=None):

@@ -1152,7 +1152,8 @@ def contact_participant():
         message=message,
         url=event_url,
     )
-    send_email_async(participant.email, subject(lang, 'newMessage').format(event_name=event_name), html)
+    send_email_async(participant.email, subject(lang, 'newMessage').format(event_name=event_name), html,
+                     reply_to=sender_email)
 
     return jsonify({'success': True})
 
