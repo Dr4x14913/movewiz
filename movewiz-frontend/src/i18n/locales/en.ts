@@ -132,6 +132,8 @@ export default {
       validate: 'Confirm',
     },
     delete: 'Delete event',
+    cancelEdits: 'Cancel changes',
+    goToEvent: 'View event',
     deleteButton: 'Delete',
     cancel: 'Cancel',
     confirmDelete: {
@@ -173,6 +175,8 @@ export default {
     delete: 'Delete my registration',
     deleteButton: 'Delete',
     cancel: 'Cancel',
+    cancelEdits: 'Cancel my changes',
+    goToEvent: 'Go to the event',
     confirmDelete: {
       title: 'Delete your registration?',
       message: 'Your registration will be permanently removed. This action cannot be undone.',

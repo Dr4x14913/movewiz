@@ -783,6 +783,8 @@ def register_participant():
         role=mode_label,
         phoneNumber=phone_number,
         comments=comments,
+        hideEmail=not show_email,
+        notifyMe=bool(notify_me),
         url=url,
         editUrl=edit_url,
     )
@@ -897,6 +899,8 @@ def edit_participant():
                 role=get_locale(lang)['mode'][participant.mode],
                 phoneNumber=participant.phoneNumber,
                 comments=participant.comments,
+                hideEmail=not participant.showEmail,
+                notifyMe=bool(participant.notifyMe),
                 url=public_url,
                 editUrl=edit_url,
             )

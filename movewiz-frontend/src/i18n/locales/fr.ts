@@ -132,6 +132,8 @@ export default {
       validate: 'Valider',
     },
     delete: 'Supprimer l\'événement',
+    cancelEdits: 'Annuler les modifications',
+    goToEvent: 'Voir l\'événement',
     deleteButton: 'Supprimer',
     cancel: 'Annuler',
     confirmDelete: {
@@ -173,6 +175,8 @@ export default {
     delete: 'Supprimer mon inscription',
     deleteButton: 'Supprimer',
     cancel: 'Annuler',
+    cancelEdits: 'Annuler mes modifications',
+    goToEvent: 'Aller à l\'événement',
     confirmDelete: {
       title: 'Supprimer votre inscription ?',
       message: 'Votre inscription sera définitivement supprimée. Cette action est irréversible.',

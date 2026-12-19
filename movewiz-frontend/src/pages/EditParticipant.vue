@@ -384,7 +384,10 @@ function goToEvent() {
             {{ $t('editParticipant.delete') }}
           </button>
           <button class="btn-secondary edit-participant__cancel-btn" type="button" :disabled="isSubmitting" @click="cancelEdits">
-            {{ $t('editParticipant.cancel') }}
+            {{ $t('editParticipant.cancelEdits') }}
+          </button>
+          <button v-if="eventToken" class="btn-secondary" type="button" :disabled="isSubmitting" @click="goToEvent()">
+            {{ $t('editParticipant.goToEvent') }}
           </button>
         </template>
       </FormLayout>
@@ -399,6 +402,9 @@ function goToEvent() {
 /* The comments cell spans two grid rows so the tall textarea fits beside the phone */
 .form__field--tall {
   grid-row: span 2;
+  /* Mode is the row's last child here (no Turnstile), so it has no bottom
+     margin: drop ours too so both bottoms stay aligned */
+  margin-bottom: 0;
 }
 
 .form__field--tall textarea {

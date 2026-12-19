@@ -51,6 +51,12 @@
                   <td style="padding:12px 0; border-bottom:1px solid #EEEEEE; font-size:14px; color:#666666; vertical-align:top;">{{ t.labelPhone }}</td>
                   <td style="padding:12px 0; border-bottom:1px solid #EEEEEE; font-size:14px; font-weight:600; color:#333333; vertical-align:top;">{{ phoneNumber }}</td>
                 </tr>
+                <tr>
+                  <td colspan="2" style="padding:12px 0; border-bottom:1px solid #EEEEEE; font-size:14px; font-weight:600; color:#333333; vertical-align:top;">{{ t.hideEmail if hideEmail else t.showEmail }}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding:12px 0; border-bottom:1px solid #EEEEEE; font-size:14px; font-weight:600; color:#333333; vertical-align:top;">{{ t.notifyMe if notifyMe else t.noNotifyMe }}</td>
+                </tr>
                 {% if comments %}
                 <tr>
                   <td style="padding:12px 0; font-size:14px; color:#666666; vertical-align:top;">{{ t.labelComments }}</td>

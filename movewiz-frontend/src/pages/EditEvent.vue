@@ -342,17 +342,21 @@ function goToEvent() {
     <template v-else-if="!deleted">
     <FormLayout :submitting="isSubmitting" :submit-label="t('editEvent.submit')" @submit="submitForm">
       <EventForm ref="eventFormRef" :initial="initialValues" />
-    </FormLayout>
 
-    <div class="edit-event__actions">
-      <button class="btn-accent edit-event__delete-btn" type="button" @click="showDeleteConfirm = true">
-        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-        {{ $t('editEvent.delete') }}
-      </button>
-      <button class="btn-secondary edit-event__cancel-btn" type="button" @click="cancelEdits">
-        {{ $t('editEvent.cancel') }}
-      </button>
-    </div>
+      <template #actions>
+        <button class="btn-primary" type="submit" :disabled="isSubmitting">{{ $t('editEvent.submit') }}</button>
+        <button class="btn-accent edit-event__delete-btn" type="button" :disabled="isSubmitting" @click="showDeleteConfirm = true">
+          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+          {{ $t('editEvent.delete') }}
+        </button>
+        <button class="btn-secondary edit-event__cancel-btn" type="button" :disabled="isSubmitting" @click="cancelEdits">
+          {{ $t('editEvent.cancelEdits') }}
+        </button>
+        <button v-if="readUrl" class="btn-secondary" type="button" :disabled="isSubmitting" @click="goToEvent()">
+          {{ $t('editEvent.goToEvent') }}
+        </button>
+      </template>
+    </FormLayout>
 
     <Card v-if="!isErrored" class="edit-event__participants-card" variant="borderless" collapsible :default-expanded="false">
       <template #title>
@@ -391,13 +395,6 @@ function goToEvent() {
 }
 
 .edit-event__participants-card {
-  margin-top: 1.5rem;
-}
-
-.edit-event__actions {
-  display: flex;
-  justify-content: flex-start;
-  gap: 0.75rem;
   margin-top: 1.5rem;
 }
 

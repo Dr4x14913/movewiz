@@ -138,6 +138,7 @@ defineExpose({ hasLocation, getValues, reset: applyInitial, resetTurnstile })
         </div>
 
         <div class="form__field form__field--full event-form__names">
+          <span class="form__hint">{{ $t('createEvent.contact.nameHint') }}</span>
           <div class="event-form__names-grid">
             <div class="form__field">
               <label for="first-name">{{ $t('createEvent.contact.firstName') }}</label>
@@ -148,7 +149,6 @@ defineExpose({ hasLocation, getValues, reset: applyInitial, resetTurnstile })
               <input id="last-name" type="text" v-model="lastName" />
             </div>
           </div>
-          <span class="form__hint">{{ $t('createEvent.contact.nameHint') }}</span>
         </div>
 
         <div class="form__field">
