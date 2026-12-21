@@ -7,6 +7,7 @@ from .config import Config
 from .extensions import db, limiter
 
 logger = logging.getLogger('movewiz')
+logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
 
 
 def _log_config_warnings():

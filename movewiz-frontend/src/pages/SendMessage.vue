@@ -100,7 +100,6 @@ function goBack() {
   <div v-if="form_resp == FormResponse.Success">
     <PopUp :title="t('sendMessage.popup.successTitle')" type="success" @close="onPopupClose">
       <p class="popup__message">{{ form_resp_msg }}</p>
-      <p class="popup__message">{{ $t('common.checkSpamWarning') }}</p>
       <template #actions>
         <button class="btn-primary" type="button" @click="goBack()">{{ $t('common.ok') }}</button>
       </template>
