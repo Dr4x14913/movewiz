@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Rendered to sitemap.xml at container start from FRONTEND_BASE_URL.
+     Keep the route list in sync with src/seo-routes.ts (public, indexable
+     routes only — token-based pages must never be listed). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE_URL}/</loc>
+  </url>
+  <url>
+    <loc>${SITE_URL}/about</loc>
+  </url>
+  <url>
+    <loc>${SITE_URL}/create</loc>
+  </url>
+</urlset>

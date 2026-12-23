@@ -4,3 +4,5 @@ Disallow: /edit
 Disallow: /edit-participant
 Disallow: /register-participant
 Disallow: /sendMessage
+
+Sitemap: ${SITE_URL}/sitemap.xml

@@ -1,7 +1,6 @@
 services:
   movewiz:
     image: movewiz-frontend:local
-    env_file: stack.env
     build:
       context: ./movewiz-frontend/
       dockerfile: Dockerfile
@@ -9,7 +8,6 @@ services:
         VITE_TURNSTILE_SITE_KEY: "${VITE_TURNSTILE_SITE_KEY}"
     env_file: .env
     environment:
-      # Where nginx proxies /api/ to (see nginx/default.conf.template).
       - BACKEND_URL=http://movewiz-server:3000
     ports:
       - "8088:80"
