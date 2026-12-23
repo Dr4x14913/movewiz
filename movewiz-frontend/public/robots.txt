@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /edit
+Disallow: /edit-participant
+Disallow: /register-participant
+Disallow: /sendMessage

@@ -1,14 +1,17 @@
 # Build stage
 FROM node:24-alpine AS build
-WORKDIR /app
-# VITE_* vars are baked into the JS bundle at build time (import.meta.env),
-# so they must be passed as build args — container env vars are not seen by Vite.
+
 ARG VITE_TURNSTILE_SITE_KEY
 ENV VITE_TURNSTILE_SITE_KEY=$VITE_TURNSTILE_SITE_KEY
+
+WORKDIR /app
+
+RUN apk add --no-cache chromium
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build-only
+RUN npm run build-only && npm run prerender
 
 # Production stage
 FROM nginx:alpine

@@ -1,4 +1,26 @@
 export default {
+  meta: {
+    home: {
+      title: 'Event carpooling in 3 clicks',
+      description:
+        'MoveWiz helps you organize carpooling for your events, parties and gatherings. Free, no signup required.',
+    },
+    about: {
+      title: 'About',
+      description:
+        'Learn more about MoveWiz, the free event carpooling tool: why we built it and how it protects your privacy.',
+    },
+    create: {
+      title: 'Create a carpool for your event',
+      description:
+        'Create your event carpool in a few clicks: no signup, no app. Share one link and let participants organize their rides.',
+    },
+    default: {
+      title: 'MoveWiz — Event carpooling',
+      description:
+        'MoveWiz is a free tool to organize carpooling for your events, parties and gatherings.',
+    },
+  },
   nav: {
     home: 'Home',
     about: 'About',

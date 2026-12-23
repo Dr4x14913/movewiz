@@ -1,4 +1,26 @@
 export default {
+  meta: {
+    home: {
+      title: 'Covoiturage événementiel en 3 clics',
+      description:
+        "MoveWiz vous permet d'organiser le covoiturage de vos événements, fêtes et rassemblements. Gratuit, sans inscription.",
+    },
+    about: {
+      title: 'À propos',
+      description:
+        "Découvrez MoveWiz, l'outil gratuit de covoiturage pour événements : pourquoi nous l'avons créé et comment il protège vos données.",
+    },
+    create: {
+      title: 'Créer un covoiturage pour votre événement',
+      description:
+        "Créez votre covoiturage d'événement en quelques clics : sans inscription, sans application. Partagez un lien et laissez les participants s'organiser.",
+    },
+    default: {
+      title: 'MoveWiz — Covoiturage événementiel',
+      description:
+        'MoveWiz est un outil gratuit pour organiser le covoiturage de vos événements, fêtes et rassemblements.',
+    },
+  },
   nav: {
     home: 'Accueil',
     about: 'À propos',
