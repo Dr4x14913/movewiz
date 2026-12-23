@@ -104,6 +104,21 @@ async function renderRoute(browser, route) {
   }
 }
 
+// seo.ts emits a canonical link based on window.location.origin, which is
+// this local prerender server during the build. Rewrite it to SITE_URL when
+// provided, otherwise drop the tag entirely so no 127.0.0.1 URL ends up in
+// the shipped HTML (runtime seo.ts sets the real one client-side).
+function fixCanonical(html) {
+  const siteUrl = (process.env.SITE_URL ?? '').replace(/\/+$/, '')
+  if (siteUrl) {
+    return html.replace(
+      /<link rel="canonical" href="http:\/\/127\.0\.0\.1:4179([^"]*)"/,
+      `<link rel="canonical" href="${siteUrl}$1"`,
+    )
+  }
+  return html.replace(/<link rel="canonical"[^>]*>/, '')
+}
+
 async function main() {
   const server = await startServer()
   const browser = await puppeteer.launch({
@@ -117,7 +132,8 @@ async function main() {
     const rendered = new Map()
     for (const route of ROUTES) {
       console.log(`[prerender] Rendering ${route} ...`)
-      rendered.set(route, await renderRoute(browser, route))
+      const html = await renderRoute(browser, route)
+      rendered.set(route, fixCanonical(html))
     }
 
     for (const [route, html] of rendered) {
