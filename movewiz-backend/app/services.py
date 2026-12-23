@@ -73,12 +73,19 @@ def send_email(to, subject, html, reply_to=None):
         if Config.SMTP_USER and Config.SMTP_PASS:
             server.login(Config.SMTP_USER, Config.SMTP_PASS)
 
-        server.sendmail(Config.SMTP_FROM, to, msg.as_string())
+        refused = server.sendmail(Config.SMTP_FROM, to, msg.as_string())
         server.quit()
     except Exception as e:
-        logger.warning(f'Error sending email: {e}')
+        logger.warning(
+            f"Error sending email to {to} (reply_to={reply_to!r}): {e}"
+        )
     else:
-        logger.info("Sending email successful")
+        if refused:
+            logger.warning(
+                f"Email to {to} (reply_to={reply_to!r}) refused by relay: {refused}"
+            )
+        else:
+            logger.info(f"Sending email to {to} successful")
 
 
 def send_email_async(to, subject, html, reply_to=None):
