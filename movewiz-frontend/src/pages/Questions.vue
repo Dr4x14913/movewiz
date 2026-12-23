@@ -47,7 +47,9 @@ async function copySnippet(index: number, snippet: string) {
             DESCURE, informaticien, habitants tous deux à Saint-Pierre-de-Chartreuse (38).
           </p>
           <p>
-            En 2026, MoveWiz a entirement réécrit en logicel libre par Nathan DAVIAUD.
+            En 2026, MoveWiz a été entièrement réécrit en logiciel libre par Nathan DAVIAUD.
+            Le code source est disponible et open source sur
+            <a href="https://github.com/Dr4x14913/movewiz" target="_blank" rel="noopener">GitHub</a>.
           </p>
         </div>
       </details>
