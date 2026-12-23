@@ -48,7 +48,7 @@ server {
         internal;
     }
 
-    # Static files first: /, /about and /create are prerendered into
+    # Static files first: /, /questions and /create are prerendered into
     # dist/<route>/index.html by scripts/prerender.mjs, so they are
     # served as real files. Anything else that is not a known client
     # route gets a real 404 (no more soft-404s via index.html fallback).

@@ -25,7 +25,7 @@ applyTheme()
     <div class="navbar__links">
       <RouterLink to="/" exact-active-class="active">{{ $t('nav.home') }}</RouterLink>
       <RouterLink to="/create" exact-active-class="active">{{ $t('nav.createEvent') }}</RouterLink>
-      <RouterLink to="/about" exact-active-class="active">{{ $t('nav.about') }}</RouterLink>
+      <RouterLink to="/questions" exact-active-class="active">{{ $t('nav.questions') }}</RouterLink>
       <LangToggle />
       <ThemeToggle />
     </div>

@@ -7,7 +7,7 @@
     <loc>${SITE_URL}/</loc>
   </url>
   <url>
-    <loc>${SITE_URL}/about</loc>
+    <loc>${SITE_URL}/questions</loc>
   </url>
   <url>
     <loc>${SITE_URL}/create</loc>

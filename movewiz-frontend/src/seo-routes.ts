@@ -8,6 +8,6 @@ export interface SeoRoute {
 
 export const SEO_ROUTES: SeoRoute[] = [
   { path: '/', title: 'meta.home.title', description: 'meta.home.description' },
-  { path: '/about', title: 'meta.about.title', description: 'meta.about.description' },
+  { path: '/questions', title: 'meta.questions.title', description: 'meta.questions.description' },
   { path: '/create', title: 'meta.create.title', description: 'meta.create.description' },
 ]

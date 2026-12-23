@@ -5,10 +5,10 @@ export default {
       description:
         'MoveWiz helps you organize carpooling for your events, parties and gatherings. Free, no signup required.',
     },
-    about: {
-      title: 'About',
+    questions: {
+      title: 'FAQ',
       description:
-        'Learn more about MoveWiz, the free event carpooling tool: why we built it and how it protects your privacy.',
+        'Frequently asked questions about MoveWiz: free tier, participant matching, organizer liability and more. (Content available in French only)',
     },
     create: {
       title: 'Create a carpool for your event',
@@ -23,7 +23,7 @@ export default {
   },
   nav: {
     home: 'Home',
-    about: 'About',
+    questions: 'FAQ',
     createEvent: 'Create a carpool',
   },
   hero: {
@@ -223,11 +223,6 @@ export default {
       emailRequired: 'Please enter your email address.',
       tooManyRequests: 'Too many messages sent. Please wait before trying again.',
     },
-  },
-  about: {
-    title: 'About',
-    construction: 'This page is under construction',
-    constructionText: 'Something new is on the way. Check back soon!',
   },
   registerParticipant: {
     toggle: 'Register for this event',

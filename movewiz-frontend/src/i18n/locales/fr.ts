@@ -5,10 +5,10 @@ export default {
       description:
         "MoveWiz vous permet d'organiser le covoiturage de vos événements, fêtes et rassemblements. Gratuit, sans inscription.",
     },
-    about: {
-      title: 'À propos',
+    questions: {
+      title: 'Questions fréquentes',
       description:
-        "Découvrez MoveWiz, l'outil gratuit de covoiturage pour événements : pourquoi nous l'avons créé et comment il protège vos données.",
+        "Toutes les réponses à vos questions sur MoveWiz : gratuité, mise en relation des participants, responsabilité de l'organisateur et plus encore.",
     },
     create: {
       title: 'Créer un covoiturage pour votre événement',
@@ -23,7 +23,7 @@ export default {
   },
   nav: {
     home: 'Accueil',
-    about: 'À propos',
+    questions: 'FAQ',
     createEvent: 'Créer un covoiturage',
   },
   hero: {
@@ -223,11 +223,6 @@ export default {
       emailRequired: 'Veuillez saisir votre adresse e-mail.',
       tooManyRequests: 'Trop de messages envoyés. Veuillez patienter avant de réessayer.',
     },
-  },
-  about: {
-    title: 'À propos',
-    construction: 'Cette page est en construction',
-    constructionText: 'Quelque chose de nouveau arrive. Revenez bientôt !',
   },
   registerParticipant: {
     toggle: 'S\'inscrire à cet événement',
