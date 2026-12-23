@@ -43,8 +43,11 @@ async function copySnippet(index: number, snippet: string) {
             événements du plus petit au plus grand.
           </p>
           <p>
-            MoveWiz a été créé par Eric DAVIAUD, covoitureur averti depuis plus de 10 ans, et François
+            MoveWiz a été créé par Eric DAVIAUD, covoitureur averti depuis plus de 20 ans, et François
             DESCURE, informaticien, habitants tous deux à Saint-Pierre-de-Chartreuse (38).
+          </p>
+          <p>
+            En 2026, MoveWiz a entirement réécrit en logicel libre par Nathan DAVIAUD.
           </p>
         </div>
       </details>
@@ -90,22 +93,7 @@ async function copySnippet(index: number, snippet: string) {
       <details class="faq__item">
         <summary>MoveWiz est-il entièrement gratuit ?</summary>
         <div class="faq__answer">
-          <p>MoveWiz est un outil gratuit jusqu'à 25 inscrits par événement.</p>
-          <p>Pour dépasser 25 inscrits pour votre événement, cela vous coûtera 5€.</p>
-          <p>Dans ce cas et comme nous n'avons pas à ce jour de paiement en ligne, il faut que :</p>
-          <ul>
-            <li>vous créiez l'événement sur MoveWiz ;</li>
-            <li>
-              vous nous envoyez un chèque de 5€ à l'adresse : Association MoveWiz, Carlinière, 38380
-              Saint-Pierre-de-Chartreuse ;
-            </li>
-            <li>nous débloquions votre événement ;</li>
-            <li>nous vous en informions par mail.</li>
-          </ul>
-          <p>
-            Pour plus d'information, contactez-nous à
-            <a href="mailto:contact@movewiz.fr">contact@movewiz.fr</a>.
-          </p>
+          <p>MoveWiz est un outil 100% gratuit.</p>
         </div>
       </details>
 
@@ -113,7 +101,7 @@ async function copySnippet(index: number, snippet: string) {
         <summary>Je suis inscrit, comment se fait la mise en relation des participants ?</summary>
         <div class="faq__answer">
           <p>
-            C'est à vous de contacter directement les participants proches de votre départ ou de votre
+            C'est à vous de contacter directement les participants proches de votre lieu de départ ou de votre
             trajet pour convenir d'un covoiturage (lieu du rendez-vous, heure…).
           </p>
           <p>
@@ -145,7 +133,7 @@ async function copySnippet(index: number, snippet: string) {
         <summary>Est-ce que MoveWiz permet de développer le covoiturage pour les événements ?</summary>
         <div class="faq__answer">
           <p>
-            Oui : par sa simplicité, MoveWiz permet aux personnes allant à l'événement de s'inscrire
+            Oui : par sa simplicité et sa gratuité, MoveWiz permet aux personnes allant à l'événement de s'inscrire
             avec peu d'effort et de voir en un clic si des covoitureurs se trouvent proches de chez eux.
             Par contre, MoveWiz ne fait pas tout ! L'organisateur, s'il veut développer le covoiturage,
             doit l'inciter : parking réservé, réduction sur le billet, communication régulière auprès de
@@ -168,6 +156,83 @@ async function copySnippet(index: number, snippet: string) {
             de tout dommage que pourrait subir une personne du fait de l'utilisation du présent service,
             notamment en cas de dommages survenant durant les trajets. »
           </blockquote>
+        </div>
+      </details>
+
+      <details class="faq__item">
+        <summary>Je souhaite mettre en place une charte de covoiturage</summary>
+        <div class="faq__answer">
+          <p>MoveWiz vous propose une charte du covoiturage que vous pouvez reprendre, adapter…</p>
+
+          <p><strong>Conducteurs</strong></p>
+          <p>Vous allez prendre des passagers dans votre voiture dans le cadre de covoiturage. Dans ce cadre vous :</p>
+          <ul>
+            <li>
+              attestez être en règle et vous vous engagez à présenter spontanément à vos covoitureurs
+              votre permis de conduire, les papiers du véhicule, et l'attestation d'assurance si ceux-ci
+              vous le demandent,
+            </li>
+            <li>
+              adoptez une conduite souple dans le respect du code de la route. Vous êtes avant tout
+              responsables de la sécurité de vos passagers,
+            </li>
+            <li>
+              respectez la réglementation en matière d'alcoolémie au volant, notamment pour le retour si
+              l'événement propose des boissons alcoolisées,
+            </li>
+            <li>respectez vos engagements pour le retour notamment pour la ponctualité au rendez-vous,</li>
+            <li>
+              échangez vos numéros de téléphones portables avec les passagers, ça peut servir pour se
+              retrouver au retour.
+            </li>
+          </ul>
+
+          <p><strong>Passagers</strong></p>
+          <p>
+            Vous allez monter dans le véhicule d'un conducteur dans le cadre de covoiturage. Dans ce
+            cadre vous :
+          </p>
+          <ul>
+            <li>respectez la propreté du véhicule,</li>
+            <li>ne gênez pas le conducteur durant le trajet,</li>
+            <li>
+              respectez les choix du conducteur notamment en matière de préférence « radio ou discussion »,
+            </li>
+            <li>respectez vos engagements pour le retour notamment pour la ponctualité au rendez-vous,</li>
+            <li>
+              échangez vos numéros de téléphones portables avec le conducteur, ça peut servir pour se
+              retrouver au retour.
+            </li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="faq__item">
+        <summary>Le partage de frais, quel prix pratiquer ?</summary>
+        <div class="faq__answer">
+          <p>
+            Dans le covoiturage entre particuliers, le partage de frais de trajet entre le conducteur et
+            les covoitureurs est souvent pratiqué. Dans le covoiturage professionnel, c'est peu courant.
+          </p>
+          <p>
+            Si vous pratiquez du partage de frais, vous ne pouvez partager que les coûts liés au trajet
+            effectué, à savoir la consommation de carburant et les péages s'il y en a. Vous ne pouvez
+            pas intégrer d'autres coûts comme l'assurance, l'entretien du véhicule, l'usure des pneus…
+          </p>
+          <p>
+            Pour effectuer un partage de frais, vous pouvez donc calculer le prix du trajet en
+            carburant/péage et diviser par le nombre de personnes dans la voiture (conducteur compris).
+          </p>
+          <p>
+            Nous vous rappelons que vous ne pouvez pas partager les frais au-delà du barème fiscal en
+            vigueur disponible
+            <a
+              href="https://www.economie.gouv.fr/particuliers/impots-et-fiscalite/gerer-mon-impot-sur-le-revenu/impot-sur-le-revenu-tout-savoir-sur-le-bareme-des-frais-kilometriques"
+              target="_blank"
+              rel="noopener"
+              >ici</a
+            >.
+          </p>
         </div>
       </details>
 
