@@ -16,6 +16,12 @@ fi
 HTML_DIR=/usr/share/nginx/html
 
 for name in sitemap.xml robots.txt; do
+    # Templates are removed after the first render; on container restarts
+    # they no longer exist, and the rendered files are already in place.
+    if [ ! -f "$HTML_DIR/$name.template" ]; then
+        echo "[entrypoint] $name.template already rendered, skipping."
+        continue
+    fi
     # Only substitute SITE_URL so unrelated "$" characters stay untouched.
     envsubst '${SITE_URL}' \
         < "$HTML_DIR/$name.template" \
