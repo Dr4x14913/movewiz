@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { copyToClipboard } from '../clipboard'
 
 // The embeddable banners live in public/pmw/ and are served as-is.
@@ -21,6 +21,36 @@ async function copySnippet(index: number, snippet: string) {
     }, 2000)
   }
 }
+
+function buildFaqJsonLd() {
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.faq__item'))
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: 'fr',
+    mainEntity: items.map((item) => {
+      const question = item.querySelector('summary')?.textContent?.trim() ?? ''
+      const answerNode = item.querySelector('.faq__answer')?.cloneNode(true) as HTMLElement | null
+      answerNode?.querySelectorAll('pre, button').forEach((node) => node.remove())
+      const answer = answerNode?.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+      return {
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: answer,
+        },
+      }
+    }),
+  }
+}
+
+onMounted(() => {
+  const script = document.createElement('script')
+  script.type = 'application/ld+json'
+  script.textContent = JSON.stringify(buildFaqJsonLd())
+  document.head.appendChild(script)
+})
 </script>
 
 <template>
