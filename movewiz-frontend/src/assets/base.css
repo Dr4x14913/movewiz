@@ -88,6 +88,13 @@ p {
   color: var(--color-text-medium);
 }
 
+.brand-gradient-text {
+  background: linear-gradient(120deg, var(--color-primary-orange) 30%, var(--color-primary-green) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* Mobile heading sizes */
 @media (max-width: 600px) {
   h1 { font-size: 1.75rem; }

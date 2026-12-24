@@ -19,8 +19,10 @@ applyTheme()
   <nav class="navbar">
     <RouterLink to="/" class="navbar__brand">
       <img src="./assets/logo.png" alt="MoveWiz logo" class="navbar__logo" />
-      <span class="navbar__brand-move">Move</span>
-      <span class="navbar__brand-wiz">Wiz</span>
+      <span class="brand-gradient-text">
+        <span class="navbar__brand-move">Move</span>
+        <span class="navbar__brand-wiz">Wiz</span>
+      </span>
     </RouterLink>
     <div class="navbar__links">
       <RouterLink to="/" exact-active-class="active">{{ $t('nav.home') }}</RouterLink>
@@ -50,7 +52,7 @@ applyTheme()
 }
 
 .navbar__brand {
-  font-family: var(--font-heading);
+  font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 800;
   text-decoration: none;
@@ -69,13 +71,6 @@ applyTheme()
   margin-right: 0.5rem;
 }
 
-.navbar__brand-move {
-  color: var(--color-primary-orange);
-}
-
-.navbar__brand-wiz {
-  color: var(--color-primary-green);
-}
 
 .navbar__links {
   display: flex;

@@ -12,7 +12,7 @@ import { RouterLink } from 'vue-router'
       <span class="cta__badge hero__badge hero__badge--left cta__badge--tilt-left">{{ $t('hero.privacy') }}</span>
     </div>
     <div class="hero__brand">
-      <h1 class="hero__title">{{ $t('hero.title') }}</h1>
+      <h1 class="hero__title brand-gradient-text">{{ $t('hero.title') }}</h1>
     </div>
     <p class="hero__tagline">{{ $t('hero.tagline') }}</p>
     <p class="hero__description">{{ $t('hero.description') }}</p>
@@ -116,10 +116,6 @@ import { RouterLink } from 'vue-router'
   font-size: clamp(2.25rem, min(9vw, 10vh), 6rem);
   font-weight: 800;
   line-height: 1.05;
-  background: linear-gradient(120deg, var(--color-primary-orange) 30%, var(--color-primary-green) 70%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   margin-top: 0;
   margin-bottom: clamp(0.25rem, 1vh, 0.75rem);
   animation: heroEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;

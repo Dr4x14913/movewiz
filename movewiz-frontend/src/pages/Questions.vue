@@ -60,7 +60,7 @@ onMounted(() => {
 
     <header class="faq__header">
       <img src="../assets/logo.png" alt="MoveWiz logo" class="faq__logo" />
-      <h1 class="faq__title">Questions fréquentes</h1>
+      <h1 class="faq__title brand-gradient-text">Questions fréquentes</h1>
       <p class="faq__subtitle">Tout savoir sur MoveWiz, l'outil gratuit de covoiturage pour vos événements.</p>
     </header>
 
@@ -364,10 +364,6 @@ onMounted(() => {
   font-size: clamp(2rem, 5vw, 3.25rem);
   font-weight: 800;
   line-height: 1.1;
-  background: linear-gradient(120deg, var(--color-primary-orange) 30%, var(--color-primary-green) 70%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   margin: 0 0 0.75rem;
 }
 
